@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
       if (person.link === 'incoming') { await accept(); break }
       if (person.link) break
       if (!person.canRequest) throw fail(403, `${person.name} isn’t accepting requests right now.`)
+      await pace(event, me, 'request')
       if (await dbRun(event, 'INSERT INTO friendships (a, b, requester, status, at) VALUES (?1, ?2, ?3, \'pending\', ?4) ON CONFLICT DO NOTHING', a, b, me, now)) await notify(event, id, me, 'request')
       break
     case 'accept': await accept(); break

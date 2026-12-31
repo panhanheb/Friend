@@ -104,6 +104,61 @@ test('AC-13 Changes sent from another website are refused', async () => {
   assert.equal((await v.call('POST', 'auth/logout', undefined, { origin: 'https://evil.example' })).status, 403)
   assert.equal((await v.me()).id, 'lina')
 })
+test('AC-16 Easy passwords are refused', async () => {
+  const v = visitor()
+  for (const password of ['123456789', '11111111', 'Password123!', 'qwertyuiop', '98765432', 'ac16.member']) assert.equal((await register(v, 'email', 'ac16.member@example.com', password)).status, 400, password)
+  assert.equal(await v.me(), null)
+})
+test('AC-17 Changing the password logs out other devices, but not this one', async () => {
+  const [here, other] = [visitor(), visitor()]
+  await register(here, 'email', 'ac17@example.com')
+  await login(other, 'email', 'ac17@example.com')
+  const change = (password, newPassword) => here.post('me/password', { password, newPassword })
+  assert.equal((await change('wrong-pass', 'brand-new-1')).status, 400)
+  assert.equal((await change(secret, '123456789')).status, 400)
+  assert.ok(await other.me())
+  assert.equal((await change(secret, 'brand-new-1')).status, 200)
+  assert.ok(await here.me())
+  assert.equal(await other.me(), null)
+  assert.equal((await login(visitor(), 'email', 'ac17@example.com')).status, 401)
+  assert.equal((await login(visitor(), 'email', 'ac17@example.com', 'brand-new-1')).status, 200)
+})
+test('AC-18 Log out other devices', async () => {
+  const [here, other] = [await member('sophea'), await member('sophea')]
+  assert.equal((await here.post('auth/logout-others')).status, 200)
+  assert.ok(await here.me())
+  assert.equal(await other.me(), null)
+})
+test('AC-19 A reset removes contacts that nobody confirmed', async () => {
+  const [intruder, owner] = [visitor(), visitor()]
+  await register(intruder, 'email', 'ac19@example.com')
+  await intruder.post('me/contact', { kind: 'phone', contact: '+85512000019', password: secret })
+  const early = (await intruder.post('auth/forgot', { kind: 'phone', contact: '+85512000019' })).data
+  const { data } = await owner.post('auth/forgot', { kind: 'email', contact: 'ac19@example.com' })
+  assert.equal((await owner.post('auth/reset', { id: data.id, code: data.demoCode, password: 'owner-pass-1' })).status, 200)
+  assert.equal(await intruder.me(), null)
+  assert.equal((await intruder.post('auth/reset', { id: early.id, code: early.demoCode, password: 'intruder-1' })).status, 410, 'a code sent earlier stops working')
+  assert.equal((await login(intruder, 'phone', '+85512000019')).status, 401)
+  assert.equal((await login(owner, 'email', 'ac19@example.com', 'owner-pass-1')).status, 200)
+  assert.deepEqual((await owner.me()).contacts, [{ kind: 'email', value: 'ac19@example.com' }])
+})
+test('AC-20 Wrong passwords sent all at once are still limited', async () => {
+  const answers = await Promise.all(Array.from({ length: 30 }, () => login(visitor(), 'email', 'ac20@example.com', 'wrong-pass')))
+  assert.equal(answers.filter(a => a.status === 401).length, 10)
+  assert.equal(answers.filter(a => a.status === 429).length, 20)
+})
+test('AC-21 One IPv6 connection can’t avoid the limit by changing address', async () => {
+  const statuses = []
+  for (let i = 1; i <= 11; i++) statuses.push((await visitor().call('POST', 'auth/login', { kind: 'email', contact: 'ac21@example.com', password: 'wrong-pass' }, { 'cf-connecting-ip': `2001:db8:0:7::${i}` })).status)
+  assert.deepEqual([statuses[9], statuses[10]], [401, 429])
+})
+test('AC-22 Pages only allow Pally’s own scripts', async () => {
+  const response = await fetch(`${process.env.PALLY_URL}/welcome`)
+  const nonce = response.headers.get('content-security-policy')?.match(/script-src 'self' 'nonce-(\w{32})'/)?.[1]
+  assert.ok(nonce)
+  const scripts = (await response.text()).match(/<script[^>]*>/g)
+  assert.ok(scripts.length > 0 && scripts.every(tag => tag.includes(`nonce="${nonce}"`)))
+})
 test('PR-01 Profile changes are saved and visible to others', async () => {
   const [lina, dara] = [await member('lina'), await member('piseth')]
   await lina.patch('me', { bio: 'Updated bio', city: 'Kampot', interests: ['Yoga', 'Not a real interest'] })

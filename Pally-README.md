@@ -25,7 +25,7 @@ You can also select **Create account**. It only needs an email or phone number a
 | Friends | Review friends, incoming requests, and sent requests. |
 | Messages | Talk with friends and retry a message that failed to send. |
 | Profile | See your posts, edit your photo and details, and open Saved or Settings. |
-| Settings | Add or change your email and phone, choose who can send requests, set the default audience, manage blocked members, and log out. |
+| Settings | Add or change your email and phone, choose who can send requests, set the default audience, change your password, log out other devices, manage blocked members, and log out. |
 
 The bell shows requests, comments, replies, and reactions.
 
@@ -106,6 +106,13 @@ This prompt describes the original single-browser version.
 > Let visitors filter by shared interests, view profiles, save people, manage incoming and outgoing requests, and start conversations with editable suggested questions. Use a four-column desktop grid, a single column on phones, and a bottom navigation bar on small screens. Include keyboard navigation, accessible button labels, reduced motion, and a clear action when search returns no matches.
 >
 > Keep the prototype local to the browser. Label demo conversations clearly and provide a reset control with confirmation. Verify that bookmarks, requests, and messages survive a reload.
+
+## Security
+
+- Passwords are stored as salted hashes. Common ones, such as `123456789`, are refused.
+- Login, sign-up, codes, posts, photos, messages, comments, reactions, and friend requests all have limits. Change the ones for members in `server/utils/pace.ts`.
+- Changing or resetting a password logs out other devices. A reset also removes any contact that was never confirmed with a code.
+- The live site moves visitors to https. Pages can only run Pally’s own scripts, so a tool from another site, such as an analytics script, must first be allowed in `server/plugins/csp.ts`.
 
 ## Before inviting real users
 

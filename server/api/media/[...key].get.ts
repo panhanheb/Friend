@@ -8,7 +8,12 @@ export default defineEventHandler(async (event) => {
     const post = await getPost(event, me, idField(id))
     key = photoKey(post.author.id, post.id)
   }
-  else if (folder !== 'avatars') throw fail(404, 'Not found.')
+  else if (folder === 'avatars') {
+    // Older photos don't have the owner's id in their name.
+    const owner = id!.includes('-') ? id!.slice(0, id!.lastIndexOf('-')) : (await dbOne<{ id: string }>(event, 'SELECT id FROM users WHERE photo = ?1', `/api/media/${key}`))?.id
+    if (!owner || await dbOne(event, 'SELECT 1 FROM blocks WHERE blocker = ?1 AND blocked = ?2', owner, me)) throw fail(404, 'Not found.')
+  }
+  else throw fail(404, 'Not found.')
 
   const { value, metadata } = await useEnv(event).PHOTOS.getWithMetadata<PhotoInfo>(key, 'arrayBuffer')
   if (!value) throw fail(404, 'Not found.')

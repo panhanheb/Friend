@@ -39,3 +39,4 @@ export function errorText(error: unknown) {
   if ([502, 503].includes(statusCode ?? 0) && data?.message) return data.message
   return statusCode ? 'Something went wrong. Try again.' : 'We couldn’t reach Pally. Check your connection, then try again.'
 }
+export const PASSWORD_HINT = 'At least 8 characters. Easy ones like 123456789 are refused.'

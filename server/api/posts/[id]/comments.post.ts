@@ -9,6 +9,7 @@ export default defineEventHandler(async (event) => {
     ? await dbOne<{ id: string, author: string, parent_id: string | null }>(event, `SELECT id, author, parent_id FROM comments c WHERE c.id = ?2 AND c.post_id = ?3 AND c.deleted = 0 AND ${notBlocked('c.author')}`, me, idField(fields.replyTo), post.id)
     : null
   if (fields.replyTo && !target) throw fail(409, 'That comment was deleted.')
+  await pace(event, me, 'comment')
   const added = await dbRun(event, 'INSERT INTO comments (id, post_id, author, parent_id, text, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT DO NOTHING', id, post.id, me, target ? target.parent_id ?? target.id : null, text, Date.now())
   if (added) {
     if (target) await notify(event, target.author, me, 'reply', post.id, id)

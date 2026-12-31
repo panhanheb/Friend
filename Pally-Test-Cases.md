@@ -8,14 +8,14 @@ There are two sets. The automated tests check the server’s rules. The manual c
 npm test
 ```
 
-This builds the app and runs 42 tests against a temporary database, which is deleted afterwards. It never touches the live site or your local data. A ✔ means the test passed, and a ✖ is followed by what went wrong.
+This builds the app and runs 52 tests against a temporary database, which is deleted afterwards. It never touches the live site or your local data. A ✔ means the test passed, and a ✖ is followed by what went wrong.
 
 | IDs | What they cover | File |
 | --- | --- | --- |
-| AC-01 to AC-15 | Sign-up, login, contacts, forgotten passwords, and limits | `tests/accounts.test.mjs` |
+| AC-01 to AC-22 | Sign-up, login, contacts, passwords, devices, and limits | `tests/accounts.test.mjs` |
 | PR-01 to PR-03 | Profile details, profile photo, and private information | `tests/accounts.test.mjs` |
-| FR-01 to FR-12 | Search, friend requests, messages, blocking, and reports | `tests/friends.test.mjs` |
-| PO-01 to PO-12 | Posts, audiences, comments, reactions, and reach | `tests/posts.test.mjs` |
+| FR-01 to FR-14 | Search, friend requests, messages, blocking, reports, and limits | `tests/friends.test.mjs` |
+| PO-01 to PO-13 | Posts, audiences, comments, reactions, reach, and limits | `tests/posts.test.mjs` |
 
 ## Manual test cases
 
@@ -65,6 +65,8 @@ For M-12, use the browser’s developer tools (**Network → Offline**), because
 | M-21 | Edit your profile, then select **Cancel**. | Nothing changes. | |
 | M-22 | As Dara, block Lina, then unblock her in **Settings**. | While blocked, neither can find the other. After unblocking, they are no longer friends. | |
 | M-23 | Open each page at phone width (375 px). | The menu is at the bottom, and no page scrolls sideways. | |
+| M-25 | Log in as Lina in two browsers. In one, open **Settings → Security** and change the password. | That browser stays logged in. The other one is logged out. | |
+| M-26 | Sign up with the password `123456789`. | “That password is too easy to guess.” No account is opened. | |
 | M-24 | Move through Discover using only the **Tab** and **Enter** keys. | You can always see which item is selected, and every button works. | |
 
 ### On a real phone
@@ -90,3 +92,4 @@ Use an email address and phone number that belong to you.
 | L-01 | Create an account and finish the profile. | It works without a code. | |
 | L-02 | Publish a post with a picture, then reload. | The picture still shows. | |
 | L-03 | Choose **Forgot password**. | Before Resend is set up, it says email codes aren’t set up. After, a code arrives by email. No code ever appears on screen. | |
+| L-04 | Type the site’s address with `http://` at the start. | It changes to `https://`. | |

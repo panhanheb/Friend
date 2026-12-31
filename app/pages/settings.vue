@@ -30,6 +30,24 @@ async function start() {
   catch (error) { problem.value = errorText(error) }
   busy.value = false
 }
+const passwords = reactive({ open: false, password: '', newPassword: '', problem: '' })
+function togglePassword(open: boolean) { Object.assign(passwords, { open, password: '', newPassword: '', problem: '' }) }
+async function changePassword() {
+  if (busy.value) return
+  busy.value = true
+  passwords.problem = ''
+  try {
+    await api('me/password', { method: 'POST', body: { password: passwords.password, newPassword: passwords.newPassword } })
+    toast('Password changed. Other devices are logged out.')
+    togglePassword(false)
+  }
+  catch (error) { passwords.problem = errorText(error) }
+  busy.value = false
+}
+async function logOutOthers() {
+  try { await api('auth/logout-others', { method: 'POST' }); toast('Other devices are logged out') }
+  catch (error) { toast(errorText(error)) }
+}
 async function setting(body: Partial<Pick<Me, 'requestPolicy' | 'defaultAudience'>>) {
   try { me.value = (await api<{ me: Me }>('me', { method: 'PATCH', body })).me; toast('Setting saved') }
   catch (error) { toast(errorText(error)) }
@@ -59,6 +77,23 @@ async function unblock(p: Mini) {
           <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
           <button class="btn primary wide" type="submit" :disabled="busy">Save</button>
         </form>
+      </div>
+    </section>
+    <section class="panel" data-section="security">
+      <h2>Security</h2>
+      <div class="setting">
+        <div class="row-main"><strong>Password</strong><p>Changing it logs out your other devices.</p></div>
+        <button class="btn quiet" type="button" :aria-label="passwords.open ? 'Cancel password change' : 'Change password'" @click="togglePassword(!passwords.open)">{{ passwords.open ? 'Cancel' : 'Change' }}</button>
+      </div>
+      <form v-if="passwords.open" class="sub" @submit.prevent="changePassword">
+        <label class="field">Current password<input v-model="passwords.password" name="current-password" type="password" autocomplete="current-password" maxlength="200" required></label>
+        <label class="field">New password<input v-model="passwords.newPassword" name="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required><small>{{ PASSWORD_HINT }}</small></label>
+        <p v-if="passwords.problem" class="problem" role="alert">{{ passwords.problem }}</p>
+        <button class="btn primary wide" type="submit" :disabled="busy">Change password</button>
+      </form>
+      <div class="setting">
+        <div class="row-main"><strong>Other devices</strong><p>Lost a phone, or used a shared computer? Log out everywhere but here.</p></div>
+        <button class="btn quiet" type="button" aria-label="Log out other devices" @click="logOutOthers">Log out</button>
       </div>
     </section>
     <section class="panel">

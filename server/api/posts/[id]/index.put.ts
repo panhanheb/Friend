@@ -13,6 +13,7 @@ export default defineEventHandler(async (event) => {
   const audience = choice(field('audience'), AUDIENCES, 'audience')
   const existing = await dbOne<{ author: string }>(event, 'SELECT author FROM posts WHERE id = ?1', id)
   if (existing && existing.author !== me) throw fail(409, 'That post couldn’t be published.')
+  await pace(event, me, 'post')
 
   await savePhoto(event, photoKey(me, id), image!, contentType)
   await dbRun(event, `INSERT INTO posts (id, author, image_type, width, height, caption, alt, audience, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)

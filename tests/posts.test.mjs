@@ -89,3 +89,8 @@ test('PO-12 Ending the friendship hides friends-only posts', async () => {
   await author.post('people/veasna/remove')
   assert.deepEqual([await canSee(friend, 'post-friends'), await canSee(friend, 'post-all')], [false, true])
 })
+test('PO-13 Posts are limited to 20 an hour', async () => {
+  const statuses = []
+  for (let i = 0; i < 21; i++) statuses.push((await publish(stranger, `po13-${i}`, 'me')).status)
+  assert.deepEqual([statuses[19], statuses[20]], [200, 429])
+})

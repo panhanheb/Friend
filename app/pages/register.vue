@@ -28,7 +28,7 @@ async function start() {
     <form @submit.prevent="start">
       <p class="lede">You only need one contact. You can add the other later.</p>
       <ContactField v-model:kind="form.kind" v-model:contact="form.contact" />
-      <label class="field">Password<input v-model="form.password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required><small>At least 8 characters.</small></label>
+      <label class="field">Password<input v-model="form.password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required><small>{{ PASSWORD_HINT }}</small></label>
       <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
       <button class="btn primary wide" type="submit" :disabled="busy">Create account</button>
       <p class="muted form-foot">Already a member? <NuxtLink to="/login">Log in</NuxtLink></p>

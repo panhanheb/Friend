@@ -2,7 +2,7 @@
 export default defineEventHandler(async (event) => {
   const fields = await readFields(event)
   const contact = contactField(fields)
-  const password = passwordField(fields.password)
+  const password = passwordField(fields.password, contact.value)
   await limit(event, `register-ip:${clientIp(event)}`, 20, 60)
   if (await contactOwner(event, contact)) throw contactTaken(contact.kind)
   const id = randomId()

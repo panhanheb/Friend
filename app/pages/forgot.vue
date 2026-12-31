@@ -31,7 +31,7 @@ async function reset(code: string) {
     <CodeForm v-if="sent" :kind="form.kind" :contact="form.contact" :sent="sent" :submit="reset" action="Change password" @sent="sent = $event" @change="sent = null">
       <p class="muted">You’ll only get a code if this contact belongs to an account.</p>
       <template #after>
-        <label class="field">New password<input v-model="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required><small>At least 8 characters. You’ll be logged out everywhere.</small></label>
+        <label class="field">New password<input v-model="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required><small>{{ PASSWORD_HINT }} You’ll be logged out everywhere, and a contact that was never confirmed with a code is removed.</small></label>
       </template>
     </CodeForm>
     <form v-else @submit.prevent="start">

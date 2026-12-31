@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { befriend, member, visitor } from './helpers.mjs'
+import { befriend, jpeg, member, visitor } from './helpers.mjs'
 
 const [rithy, malin, kosal, visal] = await Promise.all(['rithy', 'malin', 'kosal', 'visal'].map(member))
 const link = async (person, id) => (await person.get(`people/${id}`)).data.link
@@ -68,6 +68,20 @@ test('FR-11 Blocking hides both people and ends the friendship', async () => {
   assert.deepEqual((await rithy.get('me/blocked')).data.map(p => p.id), ['malin'])
   await rithy.post('people/malin/unblock')
   assert.equal(await link(rithy, 'malin'), null)
+})
+test('FR-13 Someone you block can’t open your profile photo', async () => {
+  const photo = (await kosal.put('me/photo', jpeg(3))).data.me.photo.replace('/api/', '')
+  assert.equal((await malin.send('GET', photo)).status, 200)
+  await kosal.post('people/malin/block')
+  assert.equal((await malin.send('GET', photo)).status, 404)
+  assert.equal((await kosal.send('GET', photo)).status, 200)
+  await kosal.post('people/malin/unblock')
+  assert.equal((await malin.send('GET', photo)).status, 200)
+})
+test('FR-14 Messages are limited to 40 a minute', async () => {
+  const answers = await Promise.all(Array.from({ length: 45 }, (_, i) => visal.post('chats/rithy', { id: `fr14-${i}`, text: 'Hi' })))
+  assert.equal(answers.filter(a => a.status === 200).length, 40)
+  assert.equal(answers.filter(a => a.status === 429).length, 5)
 })
 test('FR-12 Report a member', async () => {
   const report = reason => kosal.post('reports', { kind: 'person', target: 'rithy', reason })

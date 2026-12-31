@@ -2,6 +2,7 @@ import type { H3Event } from 'h3'
 
 const COOKIE = 'pally_session'
 const SESSION_MS = 30 * 86_400_000
+const DAY_MS = 86_400_000
 const CODE_MS = 10 * 60_000
 const MAX_TRIES = 5
 const encoder = new TextEncoder()
@@ -28,10 +29,17 @@ export async function checkPassword(password: string, stored: string | undefined
   for (let i = 0; i < actual.length; i++) difference |= actual[i]! ^ wanted[i]!
   return difference === 0 && stored !== undefined
 }
-export function passwordField(value: unknown) {
+/** A new password. `contact` is refused as a password too. */
+export function passwordField(value: unknown, contact = '') {
   if (typeof value !== 'string' || value.length < 8) throw fail(400, 'Use at least 8 characters for your password.')
   if (value.length > 200) throw fail(400, 'Use a password of up to 200 characters.')
+  if (isCommonPassword(value, contact)) throw fail(400, 'That password is too easy to guess. Try three or four random words.')
   return value
+}
+/** Check the signed-in member's own password before a sensitive change. */
+export async function confirmPassword(event: H3Event, user: UserRow, value: unknown) {
+  await limit(event, `confirm:${user.id}`, 10, 15)
+  if (!await checkPassword(typeof value === 'string' ? value.slice(0, 200) : '', user.password_hash)) throw fail(400, 'That password isn’t right.')
 }
 export function contactField(fields: Record<string, unknown>): { kind: ContactKind, value: string } {
   const kind = choice(fields.kind, ['email', 'phone'] as const, 'contact method')
@@ -46,15 +54,24 @@ export function contactField(fields: Record<string, unknown>): { kind: ContactKi
 }
 
 /** Refuse the request once `key` has been used `max` times within `minutes`. */
-export async function limit(event: H3Event, key: string, max: number, minutes: number) {
+export async function limit(event: H3Event, key: string, max: number, minutes: number, message = 'Too many tries. Wait a few minutes, then try again.') {
   const now = Date.now()
-  const row = await dbOne<{ n: number }>(event, 'SELECT count(*) n FROM attempts WHERE key = ?1 AND at > ?2', key, now - minutes * 60_000)
-  if ((row?.n ?? 0) >= max) throw fail(429, 'Too many tries. Wait a few minutes, then try again.')
-  await dbBatch(event,
-    sql(event, 'INSERT INTO attempts (key, at) VALUES (?1, ?2)', key, now),
-    sql(event, 'DELETE FROM attempts WHERE at < ?1', now - 86_400_000))
+  // Count and record in one statement, so requests sent at the same moment can't all slip through.
+  const added = await dbRun(event, 'INSERT INTO attempts (key, at) SELECT ?1, ?2 WHERE (SELECT count(*) FROM attempts WHERE key = ?1 AND at > ?3) < ?4', key, now, now - minutes * 60_000, max)
+  if (!added) throw fail(429, message)
+  // Clearing out old rows reads the whole table, so only do it now and then.
+  if (Math.random() < .02) await dbRun(event, 'DELETE FROM attempts WHERE at < ?1', now - DAY_MS)
 }
-export const clientIp = (event: H3Event) => getHeader(event, 'cf-connecting-ip') ?? 'local'
+/** The visitor's address. One home connection owns a whole IPv6 /64, so all of it counts as one visitor. */
+export function clientIp(event: H3Event) {
+  const ip = getHeader(event, 'cf-connecting-ip') ?? 'local'
+  if (!ip.includes(':') || ip.includes('.')) return ip
+  const [head = '', tail] = ip.toLowerCase().split('::')
+  const start = head.split(':').filter(Boolean)
+  const end = tail?.split(':').filter(Boolean) ?? []
+  const groups = [...start, ...Array<string>(Math.max(8 - start.length - end.length, 0)).fill('0'), ...end]
+  return groups.slice(0, 4).map(group => group.replace(/^0+(?=.)/, '')).join(':')
+}
 
 export async function startSession(event: H3Event, userId: string) {
   const token = randomId(32)
@@ -66,6 +83,13 @@ export async function startSession(event: H3Event, userId: string) {
     httpOnly: true, sameSite: 'lax', path: '/', maxAge: SESSION_MS / 1000,
     secure: getRequestProtocol(event) === 'https',
   })
+}
+/** Sign out every device, then sign this one in again. Codes already sent stop working too. */
+export async function restartSessions(event: H3Event, userId: string) {
+  await dbBatch(event,
+    sql(event, 'DELETE FROM sessions WHERE user_id = ?1', userId),
+    sql(event, 'DELETE FROM codes WHERE user_id = ?1', userId))
+  await startSession(event, userId)
 }
 export async function endSession(event: H3Event) {
   const token = getCookie(event, COOKIE)
