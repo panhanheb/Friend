@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pally — Find your people</title>
+  <meta name="description" content="Find friends in Cambodia through the things you both enjoy. An interactive prototype with fictional profiles.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/DMSans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main" id="skip">Skip to content</a>
+
+  <header class="header">
+    <div class="wrap header-in">
+      <a class="logo" href="#discover" aria-label="Pally home"><img src="assets/logo.svg" alt="" width="36" height="36">Pally</a>
+      <nav class="nav" id="nav" aria-label="Main"></nav>
+      <div class="header-actions" id="header-actions"></div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="page-discover" hidden>
+      <div class="hero">
+        <div class="wrap hero-in">
+          <div class="hero-copy">
+            <h1>Find your people</h1>
+            <p>Pick a city or a hobby, meet someone who loves it too, and say hello with a good question.</p>
+            <form class="search" id="search-form" role="search">
+              <label class="search-field">
+                <span data-icon="search"></span>
+                <span class="sr">Search by name, city, or interest</span>
+                <input id="q" type="search" placeholder="Name, city, or interest" autocomplete="off" maxlength="60">
+              </label>
+              <label class="search-city">
+                <span data-icon="pin"></span>
+                <span class="sr">City</span>
+                <select id="city"></select>
+              </label>
+              <button class="btn primary" type="submit">Search</button>
+            </form>
+          </div>
+          <img class="hero-art" src="assets/hero.svg" width="640" height="460" alt="Three friends smiling together for a selfie">
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="chips" id="chips" role="group" aria-label="Filter by interest"></div>
+        <div class="toolbar">
+          <h2 id="count" role="status" tabindex="-1"></h2>
+          <button class="btn text" id="clear" type="button">Clear filters</button>
+          <span class="grow"></span>
+          <label class="switch"><input type="checkbox" id="online" role="switch"><span class="track" aria-hidden="true"></span>Online now</label>
+          <label class="sort"><span>Sort by</span>
+            <select id="sort">
+              <option value="recommended">Recommended</option>
+              <option value="shared">Shared interests</option>
+              <option value="online">Online first</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+        </div>
+        <div id="results"></div>
+      </div>
+    </section>
+
+    <section id="page-friends" class="wrap page" hidden></section>
+    <section id="page-messages" class="wrap page" hidden></section>
+    <section id="page-saved" class="wrap page" hidden></section>
+    <noscript><p class="wrap page">Pally needs JavaScript to run this prototype.</p></noscript>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <p><strong>Interactive prototype.</strong> Profiles are fictional. Everything you do stays in this browser.</p>
+      <button class="btn text" id="reset" type="button">Reset demo</button>
+    </div>
+  </footer>
+
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
