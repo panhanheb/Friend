@@ -13,7 +13,8 @@
     "db:local": "wrangler d1 migrations apply DB --local -c wrangler.jsonc",
     "db:seed": "npm run db:local && node scripts/seed.mjs",
     "db:live": "wrangler d1 migrations apply DB --remote -c wrangler.jsonc",
-    "deploy": "nuxt build && npm run db:live && wrangler deploy",
+    "release": "npm run db:live && wrangler deploy",
+    "deploy": "nuxt build && npm run release",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {

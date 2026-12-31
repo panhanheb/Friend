@@ -1,11 +1,17 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "pally",
+  "name": "friend",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  // Accounts, posts, messages. Add "database_id" after running: npx wrangler d1 create pally
-  "d1_databases": [{ "binding": "DB", "database_name": "pally", "migrations_dir": "migrations" }],
+  // Accounts, posts, messages. "preview_database_id" only names the local copy on your PC.
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "friend",
+    "database_id": "15575dd1-b4d2-4615-b835-22fee99f1fd8",
+    "preview_database_id": "DB",
+    "migrations_dir": "migrations"
+  }],
   // Profile and post pictures. Create it with: npx wrangler r2 bucket create pally-photos
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "pally-photos" }]
   // To email sign-up codes, turn on Email Sending for your domain, then add:

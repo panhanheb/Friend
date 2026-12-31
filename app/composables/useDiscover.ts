@@ -28,6 +28,6 @@ export async function useDiscover() {
     results: computed(() => known(data.value?.ids)),
     active: computed(() => Boolean(filters.value.q.trim() || filters.value.city || filters.value.online || filters.value.interests.length)),
     more: () => { size.value += PAGE },
-    clearFilters: () => { filters.value = { ...blank(), sort: filters.value.sort }; typed.value = '' },
+    clearFilters: () => { filters.value = Object.assign(blank(), { sort: filters.value.sort }); typed.value = '' },
   }
 }
