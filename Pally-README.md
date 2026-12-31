@@ -77,15 +77,16 @@ Open [Pally on localhost](http://localhost:3000/).
 
 ## Put it online
 
-Pally runs on Cloudflare Workers, with a D1 database and R2 picture storage. The Worker and database are both named `friend`. Do this once:
+Pally runs on Cloudflare Workers, with a D1 database for accounts and Workers KV for pictures. The Worker and database are both named `friend`, and the picture storage is `friend-photos`. All three already exist. On the free plan, KV holds 1 GB and accepts 1,000 new pictures a day.
 
-1. In the Cloudflare dashboard, open **R2 Object Storage** and turn it on.
-2. Run `npx wrangler login`, then `npx wrangler r2 bucket create pally-photos`.
-3. In the Worker’s build settings, set the deploy command to `npm run release`. It updates the database before publishing.
-4. For email codes, turn on Email Sending for your domain in Cloudflare. Then add the `send_email` and `EMAIL_FROM` lines shown at the end of `wrangler.jsonc`.
-5. For phone codes, open a Twilio account, then run `npx wrangler secret put` for `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM`.
+Do this once:
 
-Each push to `main` then builds and publishes the site. To publish from your PC instead, run `npm run deploy`. Nobody can create an account until step 4 or 5 is done. Never set `DEMO_CODES` on the live site, because it shows codes to whoever asks.
+1. Run `npx wrangler login`.
+2. In the Worker’s build settings, set the deploy command to `npm run release`. It updates the database before publishing.
+3. For email codes, turn on Email Sending for your domain in Cloudflare. Then add the `send_email` and `EMAIL_FROM` lines shown at the end of `wrangler.jsonc`.
+4. For phone codes, open a Twilio account, then run `npx wrangler secret put` for `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM`.
+
+Each push to `main` then builds and publishes the site. To publish from your PC instead, run `npm run deploy`. Nobody can create an account until step 3 or 4 is done. Never set `DEMO_CODES` on the live site, because it shows codes to whoever asks.
 
 ## Reusable website prompt
 

@@ -1,9 +1,9 @@
 import type { H3Event } from 'h3'
-import type { D1Database, R2Bucket } from '@cloudflare/workers-types'
+import type { D1Database, KVNamespace } from '@cloudflare/workers-types'
 
 export interface Env {
   DB: D1Database
-  PHOTOS: R2Bucket
+  PHOTOS: KVNamespace
   EMAIL?: { send: (message: { to: string, from: string, subject: string, text: string, html: string }) => Promise<unknown> }
   /** Verified sender for sign-in emails, such as hello@example.com. */
   EMAIL_FROM?: string
@@ -22,6 +22,11 @@ export const dbAll = async <T>(event: H3Event, query: string, ...values: Value[]
 export const dbOne = <T>(event: H3Event, query: string, ...values: Value[]) => sql(event, query, ...values).first<T>()
 export const dbRun = async (event: H3Event, query: string, ...values: Value[]) => (await sql(event, query, ...values).run()).meta.changes
 export const dbBatch = (event: H3Event, ...statements: ReturnType<typeof sql>[]) => useEnv(event).DB.batch(statements)
+
+/** What is kept beside each picture. The version changes on every save, so browsers know when to fetch it again. */
+export interface PhotoInfo { contentType: string, version: string }
+export const savePhoto = (event: H3Event, key: string, data: Uint8Array, contentType: string) =>
+  useEnv(event).PHOTOS.put(key, new Uint8Array(data), { metadata: { contentType, version: randomId() } satisfies PhotoInfo })
 
 export const fail = (statusCode: number, message: string) => createError({ statusCode, message })
 

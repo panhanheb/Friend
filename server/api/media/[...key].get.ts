@@ -10,15 +10,16 @@ export default defineEventHandler(async (event) => {
   }
   else if (folder !== 'avatars') throw fail(404, 'Not found.')
 
-  const object = await useEnv(event).PHOTOS.get(key)
-  if (!object) throw fail(404, 'Not found.')
-  setHeader(event, 'Content-Type', object.httpMetadata?.contentType ?? 'application/octet-stream')
+  const { value, metadata } = await useEnv(event).PHOTOS.getWithMetadata<PhotoInfo>(key, 'arrayBuffer')
+  if (!value) throw fail(404, 'Not found.')
+  setHeader(event, 'Content-Type', metadata?.contentType ?? 'application/octet-stream')
   // Keep a copy, but ask again before reusing it, so lost access takes effect at once.
   setHeader(event, 'Cache-Control', 'private, no-cache')
-  setHeader(event, 'ETag', object.httpEtag)
-  if (getHeader(event, 'if-none-match') === object.httpEtag) {
+  const etag = `"${metadata?.version ?? key}"`
+  setHeader(event, 'ETag', etag)
+  if (getHeader(event, 'if-none-match') === etag) {
     setResponseStatus(event, 304)
     return null
   }
-  return new Uint8Array(await object.arrayBuffer())
+  return new Uint8Array(value)
 })
