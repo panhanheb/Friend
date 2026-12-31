@@ -11,27 +11,24 @@ const KINDS: { kind: ContactKind, label: string }[] = [{ kind: 'email', label: '
 
 const changing = ref<ContactKind | null>(null)
 const form = reactive({ contact: '', password: '' })
-const sent = ref<CodeSent | null>(null)
 const problem = ref('')
 const busy = ref(false)
 function change(kind: ContactKind | null) {
   changing.value = kind
-  sent.value = null
   problem.value = ''
   Object.assign(form, { contact: '', password: '' })
 }
 async function start() {
   busy.value = true
   problem.value = ''
-  try { sent.value = await api<CodeSent>('me/contact', { method: 'POST', body: { kind: changing.value, ...form } }) }
+  try {
+    await api('me/contact', { method: 'POST', body: { kind: changing.value, ...form } })
+    await loadMe()
+    toast(changing.value === 'email' ? 'Email updated' : 'Phone number updated')
+    change(null)
+  }
   catch (error) { problem.value = errorText(error) }
   busy.value = false
-}
-async function verify(code: string) {
-  await api('auth/verify', { method: 'POST', body: { id: sent.value!.id, code } })
-  await loadMe()
-  toast(changing.value === 'email' ? 'Email updated' : 'Phone number updated')
-  change(null)
 }
 async function setting(body: Partial<Pick<Me, 'requestPolicy' | 'defaultAudience'>>) {
   try { me.value = (await api<{ me: Me }>('me', { method: 'PATCH', body })).me; toast('Setting saved') }
@@ -63,12 +60,11 @@ async function logOut() {
         <button class="btn quiet" type="button" :aria-label="`${contact(k.kind) ? 'Change' : 'Add'} ${k.label.toLowerCase()}`" @click="change(changing === k.kind ? null : k.kind)">{{ changing === k.kind ? 'Cancel' : contact(k.kind) ? 'Change' : 'Add' }}</button>
       </div>
       <div v-if="changing" :key="changing" class="sub">
-        <CodeForm v-if="sent" :kind="changing" :contact="form.contact" :sent="sent" :submit="verify" @sent="sent = $event" @change="sent = null" />
-        <form v-else @submit.prevent="start">
+        <form @submit.prevent="start">
           <ContactField :kind="changing" v-model:contact="form.contact" fixed />
           <label class="field">Your password<input v-model="form.password" name="password" type="password" autocomplete="current-password" maxlength="200" required><small>To confirm it’s you.</small></label>
           <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
-          <button class="btn primary wide" type="submit" :disabled="busy">Send code</button>
+          <button class="btn primary wide" type="submit" :disabled="busy">Save</button>
         </form>
       </div>
     </section>

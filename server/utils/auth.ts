@@ -106,12 +106,16 @@ export async function describeMe(event: H3Event, user: UserRow): Promise<Me> {
 export const contactOwner = (event: H3Event, contact: { kind: string, value: string }) =>
   dbOne<{ user_id: string }>(event, 'SELECT user_id FROM contacts WHERE kind = ?1 AND value = ?2', contact.kind, contact.value)
 
-/* One-time codes */
+export const contactTaken = (kind: ContactKind) => fail(409, kind === 'email' ? 'That email already has an account.' : 'That phone number already has an account.')
+/** Nobody has proved they own this contact, so `verified_at` is 0. */
+export const addContact = (event: H3Event, userId: string, contact: { kind: ContactKind, value: string }) =>
+  sql(event, 'INSERT INTO contacts (kind, value, user_id, verified_at) VALUES (?1, ?2, ?3, 0)', contact.kind, contact.value, userId)
 
-type Wanted = 'register' | 'reset' | 'link'
-interface CodeRow { id: string, purpose: Wanted | 'none', wanted: Wanted, kind: ContactKind, value: string, user_id: string | null, password_hash: string | null, sent_at: number }
+/* One-time codes, used only to reset a forgotten password */
 
-async function deliver(event: H3Event, id: string, row: Pick<CodeRow, 'purpose' | 'wanted' | 'kind' | 'value'>): Promise<CodeSent> {
+interface CodeRow { id: string, purpose: 'reset' | 'none', kind: ContactKind, value: string, user_id: string | null, sent_at: number }
+
+async function deliver(event: H3Event, id: string, row: Pick<CodeRow, 'purpose' | 'kind' | 'value'>): Promise<CodeSent> {
   await limit(event, `send:${row.value}`, 5, 60)
   await limit(event, `send-ip:${clientIp(event)}`, 30, 60)
   const code = String(crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000).padStart(6, '0')
@@ -119,19 +123,18 @@ async function deliver(event: H3Event, id: string, row: Pick<CodeRow, 'purpose' 
   await dbRun(event, 'UPDATE codes SET code_hash = ?2, sent_at = ?3, expires_at = ?4, tries = 0 WHERE id = ?1', id, await sha256(`${id}:${code}`), now, now + CODE_MS)
   if (useEnv(event).DEMO_CODES === 'on') return { id, demoCode: row.purpose === 'none' ? undefined : code }
   if (row.purpose !== 'none') await sendText(event, row, 'Your Pally code', `${code} is your Pally code. It works for 10 minutes. If you didn’t ask for it, ignore this message.`)
-  else if (row.wanted === 'register') await sendText(event, row, 'You already have a Pally account', 'Someone tried to create a Pally account with this contact, but you already have one. Log in, or choose Forgot password.')
   return { id }
 }
-/** Create and send a code. A null purpose answers the same way without ever verifying. */
-export async function createCode(event: H3Event, wanted: Wanted, usable: boolean, contact: { kind: ContactKind, value: string }, extra: { userId?: string, passwordHash?: string } = {}) {
+/** Create and send a code. With no owner it answers the same way, but the code never works. */
+export async function createCode(event: H3Event, contact: { kind: ContactKind, value: string }, ownerId?: string) {
   requireDelivery(event, contact.kind)
   const id = randomId()
-  const purpose = usable ? wanted : 'none'
+  const purpose = ownerId ? 'reset' : 'none'
   await dbBatch(event,
     sql(event, 'DELETE FROM codes WHERE expires_at < ?1', Date.now() - 86_400_000),
-    sql(event, 'INSERT INTO codes (id, purpose, wanted, kind, value, user_id, password_hash, code_hash, sent_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, \'\', 0, 0)',
-      id, purpose, wanted, contact.kind, contact.value, extra.userId ?? null, extra.passwordHash ?? null))
-  return deliver(event, id, { ...contact, purpose, wanted })
+    sql(event, 'INSERT INTO codes (id, purpose, wanted, kind, value, user_id, code_hash, sent_at, expires_at) VALUES (?1, ?2, \'reset\', ?3, ?4, ?5, \'\', 0, 0)',
+      id, purpose, contact.kind, contact.value, ownerId ?? null))
+  return deliver(event, id, { ...contact, purpose })
 }
 export async function resendCode(event: H3Event, id: string) {
   const row = await dbOne<CodeRow>(event, 'SELECT * FROM codes WHERE id = ?1', id)
@@ -139,14 +142,14 @@ export async function resendCode(event: H3Event, id: string) {
   if (Date.now() - row.sent_at < CODE_COOLDOWN * 1000) throw fail(429, `Wait ${CODE_COOLDOWN} seconds before asking for another code.`)
   return deliver(event, id, row)
 }
-/** Check a code and use it up. `wanted` stops a code for one thing being used for another. */
-export async function takeCode(event: H3Event, fields: Record<string, unknown>, wanted: Wanted[]) {
+/** Check a code and use it up. */
+export async function takeCode(event: H3Event, fields: Record<string, unknown>) {
   const id = idField(fields.id)
   const code = typeof fields.code === 'string' ? fields.code.replace(/\s/g, '') : ''
   const row = await dbOne<CodeRow & { code_hash: string, expires_at: number, tries: number }>(event, 'UPDATE codes SET tries = tries + 1 WHERE id = ?1 RETURNING *', id)
   if (!row || row.expires_at < Date.now()) throw fail(410, 'That code has expired. Choose Resend code.')
   if (row.tries > MAX_TRIES) throw fail(429, 'Too many wrong codes. Choose Resend code.')
-  if (row.purpose === 'none' || !wanted.includes(row.purpose) || row.code_hash !== await sha256(`${id}:${code}`)) throw fail(400, 'That code isn’t right. Check it and try again.')
+  if (row.purpose !== 'reset' || row.code_hash !== await sha256(`${id}:${code}`)) throw fail(400, 'That code isn’t right. Check it and try again.')
   if (!await dbRun(event, 'DELETE FROM codes WHERE id = ?1', id)) throw fail(410, 'That code has already been used.')
   return row
 }

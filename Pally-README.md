@@ -14,7 +14,7 @@ The linked demo is the earlier version, which kept everything in one browser. Th
 4. As Lina, select **Create post**, choose a picture, and publish it. As Dara, react and comment from **Home**.
 5. As Lina, open the post’s menu and select **View insights** to see how many people it reached.
 
-You can also select **Create account**. In test mode the one-time code appears on screen, and no email or SMS is sent.
+You can also select **Create account**. It only needs an email or phone number and a password, and nothing is sent to check them. **Forgot password** does use a one-time code. In test mode that code appears on screen.
 
 ## Pages and controls
 
@@ -83,10 +83,10 @@ Do this once:
 
 1. Run `npx wrangler login`.
 2. In the Worker’s build settings, set the deploy command to `npm run release`. It updates the database before publishing.
-3. For email codes, create a free [Resend](https://resend.com) account and add the domain `pally.nhebpanha.cyou`. Copy the DNS records it shows into Cloudflare, and wait until Resend says the domain is verified. Then create an API key with sending access and run `npx wrangler secret put RESEND_API_KEY`. To send from another address, change `EMAIL_FROM` in `wrangler.jsonc`. The free plan sends up to 100 emails a day.
-4. For phone codes, open a Twilio account, then run `npx wrangler secret put` for `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM`.
+3. To let members reset a forgotten password by email, create a free [Resend](https://resend.com) account and add the domain `pally.nhebpanha.cyou`. Copy the DNS records it shows into Cloudflare, and wait until Resend says the domain is verified. Then create an API key with sending access and run `npx wrangler secret put RESEND_API_KEY`. To send from another address, change `EMAIL_FROM` in `wrangler.jsonc`. The free plan sends up to 100 emails a day.
+4. To let them reset it by phone, open a Twilio account, then run `npx wrangler secret put` for `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM`.
 
-Each push to `main` then builds and publishes the site. To publish from your PC instead, run `npm run deploy`. Nobody can create an account until step 3 or 4 is done. Never set `DEMO_CODES` on the live site, because it shows codes to whoever asks.
+Each push to `main` then builds and publishes the site. To publish from your PC instead, run `npm run deploy`. Sign-up and login work without steps 3 and 4, but Forgot password doesn’t. Never set `DEMO_CODES` on the live site, because it shows codes to whoever asks.
 
 ## Reusable website prompt
 
@@ -100,4 +100,4 @@ This prompt describes the original single-browser version.
 
 ## Before inviting real users
 
-Blocking, reporting, and audience controls are built in. Reports are only saved in the `reports` table, so plan who will read and act on them. There is no moderator page yet. Add a privacy policy and a way for members to delete their account.
+Blocking, reporting, and audience controls are built in. Reports are only saved in the `reports` table, so plan who will read and act on them. There is no moderator page yet. Email addresses and phone numbers aren’t checked at sign-up, so someone can register with one that isn’t theirs. Add a privacy policy and a way for members to delete their account.
