@@ -14,11 +14,10 @@ onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
-  <div class="wrap page messages-page">
-    <h1 ref="heading" tabindex="-1">Messages</h1>
-    <LoadProblem v-if="error && !chats" :error="error" @retry="refresh()" />
-    <div v-else-if="chats?.length || active" class="inbox" :class="{ open: active }">
-      <ul class="threads" aria-label="Conversations">
+  <div v-if="chats?.length || active" class="inbox" :class="{ open: active }">
+    <div class="threads">
+      <h1 ref="heading" tabindex="-1">Messages</h1>
+      <ul aria-label="Conversations">
         <li v-for="c in chats" :key="c.person.id">
           <NuxtLink class="thread-link" :class="{ unread: c.unread }" :to="`/messages/${c.person.id}`">
             <PersonPhoto :person="c.person" class="avatar" />
@@ -27,9 +26,13 @@ onBeforeUnmount(() => clearInterval(timer))
           </NuxtLink>
         </li>
       </ul>
-      <ChatThread v-if="active" :id="active" :key="active" @changed="refresh()" />
-      <div v-else class="chat"><p class="chat-blank">Choose a conversation to read it here.</p></div>
     </div>
+    <ChatThread v-if="active" :id="active" :key="active" @changed="refresh()" />
+    <div v-else class="chat"><p class="chat-blank">Choose a conversation to read it here.</p></div>
+  </div>
+  <div v-else class="wrap page">
+    <h1 ref="heading" tabindex="-1">Messages</h1>
+    <LoadProblem v-if="error" :error="error" @retry="refresh()" />
     <EmptyState v-else title="No conversations yet" text="Become friends with someone, then start with a question." />
   </div>
 </template>

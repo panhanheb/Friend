@@ -1,11 +1,14 @@
 const PAGE = 24
 const blank = () => ({ q: '', city: '' as City | '', interests: [] as Interest[], online: false, sort: 'recommended' as Sort })
 
+/** Shared with the search box in the header. */
+export const useDiscoverFilters = () => useState('discover-filters', blank)
+
 /** Search, filters, and sorting. Kept while you move between pages. */
 export async function useDiscover() {
   const api = useApi()
   const { remember, known } = usePally()
-  const filters = useState('discover-filters', blank)
+  const filters = useDiscoverFilters()
   const size = ref(PAGE)
   const typed = ref(filters.value.q) // follows the search box after a short pause
   let timer: ReturnType<typeof setTimeout> | undefined

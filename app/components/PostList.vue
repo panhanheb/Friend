@@ -24,9 +24,12 @@ async function more() {
 <template>
   <LoadProblem v-if="error" :error="error" @retry="refresh()" />
   <div v-else-if="posts?.length" class="feed">
-    <PostCard v-for="post in posts" :key="post.id" :post="post" @update="update" @removed="drop(post.id)" />
+    <template v-for="(post, i) in posts" :key="post.id">
+      <PostCard :post="post" @update="update" @removed="drop(post.id)" />
+      <slot v-if="i === Math.min(1, posts.length - 1)" name="between" />
+    </template>
     <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
     <button v-if="!done" class="btn quiet" type="button" :disabled="busy" @click="more">Show more posts</button>
   </div>
-  <slot v-else />
+  <template v-else><slot /><slot name="between" /></template>
 </template>

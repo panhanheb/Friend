@@ -31,15 +31,20 @@ The bell shows requests, comments, replies, and reactions.
 
 ## Design reference
 
-Pally uses DM Sans on near-black surfaces with warm brown borders, matching [ui.nhebpanha.cyou](https://ui.nhebpanha.cyou/). Off-white `#F4F4F8` marks primary actions, and copper `#E8B684` marks the selected page and active filters. A gold street map of central Phnom Penh (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)) sits behind the hero, profile cards, and profile dialog. A green dot marks members active in the last five minutes.
+Pally’s layout follows Facebook’s, with Pally’s own name, logo, and artwork: white cards on light grey `#F0F2F5`, blue `#0866FF` for main actions and the current page, and the device’s own system font. A light street map of central Phnom Penh (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)) is the cover on profiles and sits behind the welcome page. A green dot marks members active in the last five minutes.
 
-| Viewport width | Profile columns | Navigation |
-| --- | --- | --- |
-| 1081 px and above | 4 | Header |
-| 786–1080 px | 3 | Header |
-| 721–785 px | 2 | Header |
-| 556–720 px | 2 | Bottom bar |
-| 555 px and below | 1 | Bottom bar |
+- Home has shortcuts on the left, the feed in the middle, and friend requests and contacts on the right.
+- Hover over **Like**, or press and hold it on a phone, to choose another reaction.
+- The picture at the top right opens Profile, Saved, Settings, and Log out.
+
+| Viewport width | People columns | Home columns | Navigation |
+| --- | --- | --- | --- |
+| 1081 px and above | 4 | Shortcuts, feed, contacts | Header |
+| 881–1080 px | 3 | Feed, contacts | Header |
+| 786–880 px | 3 | Feed | Header |
+| 721–785 px | 2 | Feed | Header |
+| 556–720 px | 2 | Feed | Bottom bar |
+| 555 px and below | 1 | Feed | Bottom bar |
 
 At 720 px and below, an open conversation fills the screen, and dialogs slide up from the bottom. Members can add Pally to their home screen from the browser’s menu.
 

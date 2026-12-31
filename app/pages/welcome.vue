@@ -6,17 +6,14 @@ usePageFocus(heading)
 </script>
 
 <template>
-  <div class="hero tall">
-    <div class="wrap hero-in">
-      <div class="hero-copy">
+  <div class="welcome">
+    <div class="wrap welcome-in">
+      <div class="welcome-copy">
         <h1 ref="heading" tabindex="-1">Find your people</h1>
         <p>Meet someone nearby who loves what you love. Become friends, talk, and share your days in pictures.</p>
-        <div class="hero-actions">
-          <NuxtLink class="btn primary" to="/register">Create account</NuxtLink>
-          <NuxtLink class="btn quiet" to="/login">Log in</NuxtLink>
-        </div>
+        <img src="/hero.svg" width="640" height="460" alt="Three friends smiling together for a selfie">
       </div>
-      <img class="hero-art" src="/hero.svg" width="640" height="460" alt="Three friends smiling together for a selfie">
+      <LoginForm class="panel" />
     </div>
   </div>
 </template>

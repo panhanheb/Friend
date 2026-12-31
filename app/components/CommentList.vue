@@ -56,7 +56,7 @@ const remove = (c: PostComment) => openModal({
         <p v-if="c.deleted" class="muted">Comment deleted</p>
         <template v-else>
           <PersonPhoto :person="c.author" class="avatar" />
-          <div class="row-main">
+          <div class="comment-main">
             <p class="comment-text"><NuxtLink :to="c.author.id === me?.id ? '/profile' : `/people/${c.author.id}`"><strong>{{ c.author.name }}</strong></NuxtLink><br>{{ c.text }}</p>
             <p class="post-meta"><TimeStamp :at="c.at" /><span v-if="c.edited"> · Edited</span> <button class="btn text small" type="button" :aria-label="`Reply to ${c.author.name}`" @click="reply(c)">Reply</button></p>
           </div>
@@ -74,6 +74,7 @@ const remove = (c: PostComment) => openModal({
       <p v-if="replyTo || editing" class="muted">{{ editing ? 'Editing your comment' : `Replying to ${replyTo!.author.name}` }} <button class="btn text small" type="button" @click="editing ? reset() : replyTo = null">Cancel</button></p>
       <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
       <div class="comment-row">
+        <PersonPhoto v-if="me" :person="me" class="avatar" />
         <label class="sr" for="comment">Write a comment</label>
         <textarea id="comment" ref="input" v-model="text" rows="1" maxlength="1000" placeholder="Write a comment" />
         <button class="btn primary" type="submit" :disabled="busy || !text.trim()">{{ editing ? 'Save' : 'Send' }}</button>

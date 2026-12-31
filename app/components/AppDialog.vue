@@ -16,7 +16,7 @@ watch(modal, (next, previous) => {
 </script>
 
 <template>
-  <dialog id="dialog" ref="dialog" aria-labelledby="dialog-title" @close="closeModal" @click.self="closeModal">
+  <dialog id="dialog" ref="dialog" :class="modal?.type" aria-labelledby="dialog-title" @close="closeModal" @click.self="closeModal">
     <template v-if="modal">
       <button v-if="modal.type !== 'confirm'" class="icon-btn dlg-close" type="button" aria-label="Close" @click="closeModal">
         <AppIcon name="close" />

@@ -4,9 +4,8 @@ defineProps<{ person: Person }>()
 
 <template>
   <li class="card" :data-id="person.id">
-    <MapCover :id="person.id" />
+    <PersonPhoto :person="person" class="card-photo" />
     <div class="card-body">
-      <PersonPhoto :person="person" class="avatar ring" />
       <h3 class="name-row"><NuxtLink class="name-btn" :to="`/people/${person.id}`">{{ person.name }}</NuxtLink><OnlineDot :person="person" /></h3>
       <p v-if="person.city" class="loc"><AppIcon name="pin" />{{ person.city }}</p>
       <InterestTags :interests="person.interests" />

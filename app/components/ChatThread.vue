@@ -120,8 +120,8 @@ watch(() => messages.value.length, scrollToEnd, { flush: 'post' })
       <OpenerList v-if="openers.length" :person="person" :openers="openers" />
       <form class="composer" @submit.prevent="send">
         <label class="sr" for="draft">Message {{ person.name }}</label>
-        <textarea id="draft" ref="input" v-model="draft" rows="1" maxlength="1000" placeholder="Write a message" enterkeyhint="send" @keydown.enter="onEnter" />
-        <button class="btn primary" type="submit" :disabled="!draft.trim()"><AppIcon name="send" /><span>Send</span></button>
+        <textarea id="draft" ref="input" v-model="draft" rows="1" maxlength="1000" placeholder="Aa" enterkeyhint="send" @keydown.enter="onEnter" />
+        <button class="btn primary" type="submit" :disabled="!draft.trim()"><AppIcon name="send" /><span class="sr">Send</span></button>
       </form>
     </template>
     <div v-else class="composer closed"><p>You can message each other once you’re friends.</p><FriendButton :person="person" /></div>

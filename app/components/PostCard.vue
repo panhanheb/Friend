@@ -15,7 +15,10 @@ async function change(path: string, body: object, done?: string) {
   }
   catch (error) { toast(errorText(error)) }
 }
-const react = (kind: Reaction) => change('reaction', { kind: props.post.mine === kind ? null : kind })
+const react = (kind: Reaction | null) => change('reaction', { kind })
+const reacted = computed(() => REACTIONS.filter(k => props.post.reactions[k]).sort((a, b) => props.post.reactions[b] - props.post.reactions[a]))
+const total = computed(() => REACTIONS.reduce((sum, k) => sum + props.post.reactions[k], 0))
+const toComment = () => document.getElementById('comment')?.focus()
 const save = () => change('saved', { saved: !props.post.saved }, props.post.saved ? 'Post removed from Saved' : 'Post saved')
 const remove = () => openModal({
   type: 'confirm', title: 'Delete this post?', text: 'The picture, comments, and reactions will be gone for good.', action: 'Delete post',
@@ -65,15 +68,16 @@ onBeforeUnmount(() => watcher?.disconnect())
     <component :is="detail ? 'div' : resolveComponent('NuxtLink')" class="post-photo" :to="detail ? undefined : `/posts/${post.id}`">
       <img ref="image" :src="`/api/media/posts/${post.id}`" :alt="post.alt || `Picture by ${post.author.name}`" :width="post.width" :height="post.height">
     </component>
-    <footer class="post-actions">
-      <div class="reactions" role="group" aria-label="Reactions">
-        <button v-for="kind in REACTIONS" :key="kind" class="react" type="button" :data-kind="kind" :aria-pressed="post.mine === kind" :title="REACTION_INFO[kind].label" @click="react(kind)">
-          <span aria-hidden="true">{{ REACTION_INFO[kind].emoji }}</span><span class="sr">{{ REACTION_INFO[kind].label }}</span><span v-if="post.reactions[kind]" class="n">{{ post.reactions[kind] }}</span>
-        </button>
-      </div>
+    <div v-if="total || post.comments" class="post-counts">
+      <p v-if="total" class="tally"><span v-for="k in reacted" :key="k" class="emoji" role="img" :aria-label="`${post.reactions[k]} ${REACTION_INFO[k].label}`">{{ REACTION_INFO[k].emoji }}</span>{{ total }}<span class="sr"> reactions</span></p>
       <span class="grow" />
-      <NuxtLink v-if="!detail" class="btn text" :to="`/posts/${post.id}#comments`"><AppIcon name="chat" />{{ post.comments || 'Comment' }}<span v-if="post.comments" class="sr"> comments</span></NuxtLink>
-      <button class="icon-btn save" type="button" :aria-pressed="post.saved" aria-label="Save post" @click="save"><AppIcon name="bookmark" /></button>
+      <NuxtLink v-if="post.comments" :to="`/posts/${post.id}#comments`">{{ post.comments }} {{ post.comments === 1 ? 'comment' : 'comments' }}</NuxtLink>
+    </div>
+    <footer class="post-actions">
+      <ReactionPicker :mine="post.mine" @react="react" />
+      <button v-if="detail" class="act" type="button" @click="toComment"><AppIcon name="chat" />Comment</button>
+      <NuxtLink v-else class="act" :to="`/posts/${post.id}#comments`"><AppIcon name="chat" />Comment</NuxtLink>
+      <button class="act save" type="button" :aria-pressed="post.saved" aria-label="Save post" @click="save"><AppIcon name="bookmark" />{{ post.saved ? 'Saved' : 'Save' }}</button>
     </footer>
   </article>
 </template>

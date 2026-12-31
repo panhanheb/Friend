@@ -19,34 +19,29 @@ function clear() {
 
 <template>
   <div>
-    <div class="hero">
-      <div class="wrap hero-in">
-        <div class="hero-copy">
-          <h1 ref="heading" tabindex="-1">Find your people</h1>
-          <p>Pick a city or a hobby, meet someone who loves it too, and send a friend request.</p>
-          <form class="search" role="search" @submit.prevent="toolbar?.scrollIntoView({ block: 'start' })">
-            <label class="search-field">
-              <AppIcon name="search" /><span class="sr">Search by name, city, or interest</span>
-              <input id="q" v-model="filters.q" type="search" placeholder="Name, city, or interest" autocomplete="off" maxlength="60">
-            </label>
-            <label class="search-city">
-              <AppIcon name="pin" /><span class="sr">City</span>
-              <select id="city" v-model="filters.city">
-                <option value="">All cities</option>
-                <option v-for="c in CITIES" :key="c" :value="c">{{ c }}</option>
-              </select>
-            </label>
-            <button class="btn primary" type="submit">Search</button>
-          </form>
+    <div class="wrap page">
+      <div class="panel finder">
+        <h1 ref="heading" tabindex="-1">Find your people</h1>
+        <p class="muted">Pick a city or a hobby, meet someone who loves it too, and send a friend request.</p>
+        <form class="search" role="search" @submit.prevent="toolbar?.scrollIntoView({ block: 'start' })">
+          <label class="search-field">
+            <AppIcon name="search" /><span class="sr">Search by name, city, or interest</span>
+            <input id="q" v-model="filters.q" type="search" placeholder="Name, city, or interest" autocomplete="off" maxlength="60">
+          </label>
+          <label class="search-city">
+            <AppIcon name="pin" /><span class="sr">City</span>
+            <select id="city" v-model="filters.city">
+              <option value="">All cities</option>
+              <option v-for="c in CITIES" :key="c" :value="c">{{ c }}</option>
+            </select>
+          </label>
+          <button class="btn primary" type="submit">Search</button>
+        </form>
+        <div id="chips" class="chips" role="group" aria-label="Filter by interest">
+          <button v-for="i in INTERESTS" :key="i" class="chip" type="button" :data-id="i" :aria-pressed="filters.interests.includes(i)" @click="toggle(i)">
+            <InterestIcon :name="i" />{{ i }}
+          </button>
         </div>
-        <img class="hero-art" src="/hero.svg" width="640" height="460" alt="Three friends smiling together for a selfie">
-      </div>
-    </div>
-    <div class="wrap">
-      <div id="chips" class="chips" role="group" aria-label="Filter by interest">
-        <button v-for="i in INTERESTS" :key="i" class="chip" type="button" :data-id="i" :aria-pressed="filters.interests.includes(i)" @click="toggle(i)">
-          <InterestIcon :name="i" />{{ i }}
-        </button>
       </div>
       <div ref="toolbar" class="toolbar">
         <h2 ref="count" role="status" tabindex="-1">{{ summary }}</h2>

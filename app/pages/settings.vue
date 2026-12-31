@@ -3,7 +3,7 @@ useHead({ title: 'Settings' })
 const heading = useTemplateRef('heading')
 usePageFocus(heading)
 const api = useApi()
-const { me, loadMe, forget } = usePally()
+const { me, loadMe, logOut } = usePally()
 const { toast } = useUi()
 const { data: blocked, refresh } = await useAsyncData('blocked', () => api<Mini[]>('me/blocked'))
 const contact = (kind: ContactKind) => me.value?.contacts.find(c => c.kind === kind)?.value
@@ -39,13 +39,6 @@ const audience = computed({ get: () => me.value?.defaultAudience ?? 'friends', s
 async function unblock(p: Mini) {
   try { await api(`people/${p.id}/unblock`, { method: 'POST' }); await refresh(); toast(`${p.name} unblocked`) }
   catch (error) { toast(errorText(error)) }
-}
-async function logOut() {
-  try { await api('auth/logout', { method: 'POST' }) }
-  catch (error) { return toast(errorText(error)) }
-  me.value = null
-  await navigateTo('/welcome')
-  forget()
 }
 </script>
 

@@ -16,7 +16,7 @@ onBeforeUnmount(() => document.removeEventListener('click', close))
 
 <template>
   <details ref="menu" class="menu" @keydown.esc="escape">
-    <summary class="icon-btn" :aria-label="label"><AppIcon name="more" /></summary>
+    <summary class="icon-btn" :aria-label="label"><slot name="trigger"><AppIcon name="more" /></slot></summary>
     <div class="menu-list" @click="menu!.open = false"><slot /></div>
   </details>
 </template>

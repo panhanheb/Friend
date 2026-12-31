@@ -55,6 +55,13 @@ export function usePally() {
     clearNuxtState(['post-draft', 'chat-failed', 'discover-filters'])
     clearNuxtData()
   }
+  async function logOut() {
+    try { await api('auth/logout', { method: 'POST' }) }
+    catch (error) { return toast(errorText(error)) }
+    me.value = null
+    await navigateTo('/welcome')
+    forget()
+  }
   const sharedInterests = (p: Person) => p.interests.filter(i => me.value?.interests.includes(i))
-  return { me, people, overview, drafts, remember, known, loadMe, refresh, act, forget, sharedInterests }
+  return { me, people, overview, drafts, remember, known, loadMe, refresh, act, logOut, sharedInterests }
 }

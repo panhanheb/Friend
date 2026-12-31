@@ -52,7 +52,7 @@ For M-12, use the browser’s developer tools (**Network → Offline**), because
 | M-13 | As Lina, select **Create post**, choose a picture, add a caption, keep **Friends**, and publish. | A preview shows before publishing. The post then appears on Lina’s profile and in Dara’s Home. | |
 | M-14 | Try to post a file that isn’t a picture. | A message says the file can’t be opened. Nothing is published. | |
 | M-15 | Go offline, publish a post, then reconnect and select **Retry**. | The draft is kept, and exactly one post is made. | |
-| M-16 | As Dara, react with **Like**, then **Love**. | Only **Love** is counted. | |
+| M-16 | As Dara, select **Like**, then hover over it and choose **Love**. | Only **Love** is counted. | |
 | M-17 | As Dara, comment on the post. As Lina, reply. | The reply sits under the comment, and Dara’s bell shows it. | |
 | M-18 | As Dara, view the post twice. As Lina, open **View insights**. | One person reached. | |
 | M-19 | As Dara, save the post and keep its link. As Lina, change it to **Only me**. | Dara no longer sees it in Home or Saved. The link says “This post is unavailable”. | |
@@ -79,6 +79,7 @@ Use the live site for these. Sending messages and publishing posts need its secu
 | P-04 | Create a post with a photo from the phone. | The photo shows the right way up and fills the width of the screen. | |
 | P-05 | Turn the phone sideways on Home, Discover, and Messages. | Everything can still be read and reached. | |
 | P-06 | In the browser’s menu, choose **Add to Home Screen**, then open Pally from its icon. | It opens like an app, without the address bar. | |
+| P-07 | Press and hold **Like** on a post, then choose a reaction. | Four reactions appear. The one you choose replaces **Like**. | |
 
 ### Live site, after each deploy
 
