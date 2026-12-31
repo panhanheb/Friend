@@ -21,7 +21,7 @@ onBeforeUnmount(() => window.removeEventListener('storage', onStorage))
   </main>
   <footer class="footer">
     <div class="wrap footer-in">
-      <p><strong>Interactive prototype.</strong> Profiles are fictional. Everything you do stays in this browser.</p>
+      <p><strong>Interactive prototype.</strong> Profiles are fictional. Everything you do stays in this browser. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
       <button id="reset" class="btn text" type="button" @click="openModal({ type: 'reset' })">Reset demo</button>
     </div>
   </footer>

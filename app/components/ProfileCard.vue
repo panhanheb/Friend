@@ -7,8 +7,9 @@ const { ready } = usePally()
 
 <template>
   <li class="card" :data-id="person.id">
-    <PersonPhoto :person="person" class="card-photo" />
+    <MapCover :person="person" />
     <div class="card-body">
+      <PersonPhoto :person="person" class="avatar ring" />
       <h3 class="name-row"><NameButton :person="person" /><OnlineDot :person="person" /></h3>
       <p class="loc"><AppIcon name="pin" />{{ person.city }}</p>
       <InterestTags :interests="person.interests" />

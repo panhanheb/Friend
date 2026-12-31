@@ -29,7 +29,7 @@ Select your avatar to edit your display name, home city, and interests. The bell
 
 ## Design reference
 
-Pally uses DM Sans, a pale lavender illustration of friends taking a selfie, and white profile cards with colorful interest badges. Purple `#6643ED` marks the selected page and primary actions. A green dot indicates a simulated online status.
+Pally uses DM Sans on near-black surfaces with warm brown borders, matching [ui.nhebpanha.cyou](https://ui.nhebpanha.cyou/). Off-white `#F4F4F8` marks primary actions, and copper `#E8B684` marks the selected page and active filters. A gold street map of central Phnom Penh (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)) sits behind the hero, profile cards, and profile dialog. A green dot indicates a simulated online status.
 
 | Viewport width | Profile columns | Navigation |
 | --- | --- | --- |

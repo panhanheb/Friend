@@ -8,8 +8,9 @@ const both = computed(() => sharedInterests(props.person).join(' and ').toLowerC
 </script>
 
 <template>
-  <PersonPhoto :person="person" class="dlg-photo" />
-  <div class="dlg">
+  <MapCover :person="person" />
+  <div class="dlg profile">
+    <PersonPhoto :person="person" class="avatar ring" />
     <div class="name-row"><h2 id="dialog-title">{{ person.name }}</h2><OnlineDot :person="person" /></div>
     <p class="loc"><AppIcon name="pin" />{{ person.city }}</p>
     <p class="bio">{{ person.bio }}</p>

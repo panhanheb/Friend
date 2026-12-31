@@ -45,6 +45,10 @@ function clear() {
             </label>
             <button class="btn primary" type="submit">Search</button>
           </form>
+          <p class="crowd">
+            <span class="stack"><PersonPhoto v-for="p in PEOPLE.slice(0, 6)" :key="p.id" :person="p" class="avatar" /></span>
+            {{ PEOPLE.length }} people in {{ CITIES.length }} cities
+          </p>
         </div>
         <img class="hero-art" src="/hero.svg" width="640" height="460" alt="Three friends smiling together for a selfie">
       </div>
