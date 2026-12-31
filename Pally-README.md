@@ -83,7 +83,7 @@ Do this once:
 
 1. Run `npx wrangler login`.
 2. In the Worker’s build settings, set the deploy command to `npm run release`. It updates the database before publishing.
-3. For email codes, turn on Email Sending for your domain in Cloudflare. Then add the `send_email` and `EMAIL_FROM` lines shown at the end of `wrangler.jsonc`.
+3. For email codes, create a free [Resend](https://resend.com) account and add the domain `pally.nhebpanha.cyou`. Copy the DNS records it shows into Cloudflare, and wait until Resend says the domain is verified. Then create an API key with sending access and run `npx wrangler secret put RESEND_API_KEY`. To send from another address, change `EMAIL_FROM` in `wrangler.jsonc`. The free plan sends up to 100 emails a day.
 4. For phone codes, open a Twilio account, then run `npx wrangler secret put` for `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM`.
 
 Each push to `main` then builds and publishes the site. To publish from your PC instead, run `npm run deploy`. Nobody can create an account until step 3 or 4 is done. Never set `DEMO_CODES` on the live site, because it shows codes to whoever asks.

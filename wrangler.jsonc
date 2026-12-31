@@ -13,8 +13,7 @@
     "migrations_dir": "migrations"
   }],
   // Profile and post pictures, in the Workers KV namespace "friend-photos".
-  "kv_namespaces": [{ "binding": "PHOTOS", "id": "978b24d7d453411e93f598f48c3b8761" }]
-  // To email sign-up codes, turn on Email Sending for your domain, then add:
-  // "send_email": [{ "name": "EMAIL" }],
-  // "vars": { "EMAIL_FROM": "hello@your-domain.com" }
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "978b24d7d453411e93f598f48c3b8761" }],
+  // Sender of sign-up codes. Its domain must be verified in Resend, and the key is the secret RESEND_API_KEY.
+  "vars": { "EMAIL_FROM": "Pally <hello@pally.nhebpanha.cyou>" }
 }

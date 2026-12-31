@@ -4,8 +4,9 @@ import type { D1Database, KVNamespace } from '@cloudflare/workers-types'
 export interface Env {
   DB: D1Database
   PHOTOS: KVNamespace
-  EMAIL?: { send: (message: { to: string, from: string, subject: string, text: string, html: string }) => Promise<unknown> }
-  /** Verified sender for sign-in emails, such as hello@example.com. */
+  /** Resend key, saved as a Worker secret. */
+  RESEND_API_KEY?: string
+  /** Verified sender for sign-in emails, such as Pally <hello@example.com>. */
   EMAIL_FROM?: string
   TWILIO_ACCOUNT_SID?: string
   TWILIO_AUTH_TOKEN?: string
