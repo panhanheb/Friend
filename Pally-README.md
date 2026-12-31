@@ -20,7 +20,7 @@ You can also select **Create account**. It only needs an email or phone number a
 
 | Page | What you can do |
 | --- | --- |
-| Home | Browse posts from you and your friends. React, comment, reply, and save. |
+| Home | Browse posts from you and your friends. React, comment, reply, share, and save. |
 | Discover | Search by name, city, or interest. Filter by city, interests, or who is online, and sort the results. |
 | Friends | Review friends, incoming requests, and sent requests. |
 | Messages | Talk with friends and retry a message that failed to send. |
@@ -31,10 +31,11 @@ The bell shows requests, comments, replies, and reactions.
 
 ## Design reference
 
-Pally’s layout follows Facebook’s, with Pally’s own name, logo, and artwork: white cards on light grey `#F0F2F5`, blue `#0866FF` for main actions and the current page, and the device’s own system font. A light street map of central Phnom Penh (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)) is the cover on profiles and sits behind the welcome page. A green dot marks members active in the last five minutes.
+The colours and style follow [ui.nhebpanha.cyou](https://ui.nhebpanha.cyou/): a near-black page `#0B0B10`, dark cards with warm brown lines `#332B24`, gold `#E8B684` for links and the current page, white main buttons, and the DM Sans font. The layout, and picture posts in particular, follow Facebook’s, with Pally’s own name, logo, and artwork. A dark street map of central Phnom Penh (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)) is the cover on profiles and sits behind the welcome page. A green dot marks members active in the last five minutes.
 
 - Home has shortcuts on the left, the feed in the middle, and friend requests and contacts on the right.
-- Hover over **Like**, or press and hold it on a phone, to choose another reaction.
+- Hover over **Like**, or press and hold it on a phone, to choose another reaction. Reactions keep their Facebook colours.
+- Each post has **Like**, **Comment**, and **Share**. Share copies the post’s link, or opens the phone’s share sheet. The link follows the post’s audience, so it never shows a picture to anyone who couldn’t already see it. **Save post** is in the post’s menu.
 - The picture at the top right opens Profile, Saved, Settings, and Log out.
 
 | Viewport width | People columns | Home columns | Navigation |
@@ -77,6 +78,7 @@ Open [Pally on localhost](http://localhost:3000/).
 | `app/components/` | Post and profile cards, chat, comments, forms, and dialogs |
 | `app/composables/` | Signed-in member, search, post drafts, dialogs, and focus |
 | `app/assets/css/main.css` | All styles, with the colours at the top |
+| `app/assets/fonts/` | DM Sans and its licence |
 | `public/` | Logo, map, portraits, and hero illustration |
 | `shared/utils/pally.ts` | Lists and types used by both the pages and the server |
 | `server/api/` | Accounts, people, posts, comments, messages, and pictures |

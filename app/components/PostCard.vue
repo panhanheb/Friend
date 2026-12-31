@@ -20,6 +20,19 @@ const reacted = computed(() => REACTIONS.filter(k => props.post.reactions[k]).so
 const total = computed(() => REACTIONS.reduce((sum, k) => sum + props.post.reactions[k], 0))
 const toComment = () => document.getElementById('comment')?.focus()
 const save = () => change('saved', { saved: !props.post.saved }, props.post.saved ? 'Post removed from Saved' : 'Post saved')
+// The link follows the post's audience, so say who will be able to open it.
+const REACH: Record<Audience, string> = { all: '', friends: ' Only friends can open it.', me: ' Only you can open it.' }
+async function share() {
+  const url = `${location.origin}/posts/${props.post.id}`
+  // Phones have their own share sheet. On a computer, copying the link is quicker.
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title: `Post by ${props.post.author.name} on Pally`, url }) }
+    catch { /* closed without sharing */ }
+    return
+  }
+  try { await navigator.clipboard.writeText(url); toast(`Link copied.${REACH[props.post.audience]}`) }
+  catch { toast('The link couldn’t be copied. Open the post and copy its address.') }
+}
 const remove = () => openModal({
   type: 'confirm', title: 'Delete this post?', text: 'The picture, comments, and reactions will be gone for good.', action: 'Delete post',
   run: async () => {
@@ -56,6 +69,7 @@ onBeforeUnmount(() => watcher?.disconnect())
         </p>
       </div>
       <MoreMenu label="Post options">
+        <button type="button" class="save" :aria-pressed="post.saved" @click="save"><AppIcon name="bookmark" />{{ post.saved ? 'Remove from Saved' : 'Save post' }}</button>
         <template v-if="own">
           <button type="button" @click="openModal({ type: 'insights', post })">View insights</button>
           <button type="button" @click="openModal({ type: 'edit-post', post, done: p => emit('update', p) })">Edit post</button>
@@ -77,7 +91,7 @@ onBeforeUnmount(() => watcher?.disconnect())
       <ReactionPicker :mine="post.mine" @react="react" />
       <button v-if="detail" class="act" type="button" @click="toComment"><AppIcon name="chat" />Comment</button>
       <NuxtLink v-else class="act" :to="`/posts/${post.id}#comments`"><AppIcon name="chat" />Comment</NuxtLink>
-      <button class="act save" type="button" :aria-pressed="post.saved" aria-label="Save post" @click="save"><AppIcon name="bookmark" />{{ post.saved ? 'Saved' : 'Save' }}</button>
+      <button class="act share" type="button" @click="share"><AppIcon name="share" />Share</button>
     </footer>
   </article>
 </template>

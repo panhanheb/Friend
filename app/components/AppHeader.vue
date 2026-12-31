@@ -56,7 +56,7 @@ async function find() {
       </template>
       <div v-else-if="!me && route.path !== '/welcome'" class="header-actions guest-actions">
         <NuxtLink class="btn quiet" to="/login">Log in</NuxtLink>
-        <NuxtLink class="btn create" to="/register">Create account</NuxtLink>
+        <NuxtLink class="btn primary" to="/register">Create account</NuxtLink>
       </div>
     </div>
   </header>

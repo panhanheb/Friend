@@ -10,6 +10,11 @@ function escape(event: KeyboardEvent) {
   menu.value.open = false
   menu.value.querySelector('summary')?.focus()
 }
+// Close after a choice, and keep the keyboard where it was.
+function chosen() {
+  menu.value!.open = false
+  menu.value!.querySelector('summary')?.focus()
+}
 onMounted(() => document.addEventListener('click', close))
 onBeforeUnmount(() => document.removeEventListener('click', close))
 </script>
@@ -17,6 +22,6 @@ onBeforeUnmount(() => document.removeEventListener('click', close))
 <template>
   <details ref="menu" class="menu" @keydown.esc="escape">
     <summary class="icon-btn" :aria-label="label"><slot name="trigger"><AppIcon name="more" /></slot></summary>
-    <div class="menu-list" @click="menu!.open = false"><slot /></div>
+    <div class="menu-list" @click="chosen"><slot /></div>
   </details>
 </template>

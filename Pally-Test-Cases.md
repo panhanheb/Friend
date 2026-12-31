@@ -55,7 +55,8 @@ For M-12, use the browser’s developer tools (**Network → Offline**), because
 | M-16 | As Dara, select **Like**, then hover over it and choose **Love**. | Only **Love** is counted. | |
 | M-17 | As Dara, comment on the post. As Lina, reply. | The reply sits under the comment, and Dara’s bell shows it. | |
 | M-18 | As Dara, view the post twice. As Lina, open **View insights**. | One person reached. | |
-| M-19 | As Dara, save the post and keep its link. As Lina, change it to **Only me**. | Dara no longer sees it in Home or Saved. The link says “This post is unavailable”. | |
+| M-27 | On a computer, as Dara, select **Share** under Lina’s post, then open the link in a private window. Do the same on a phone. | The computer says the link is copied and that only friends can open it. The private window asks for a login. The phone opens its share sheet. | |
+| M-19 | As Dara, use **Save post** in the post’s menu and keep the post’s link. As Lina, change it to **Only me**. | Dara no longer sees it in Home or Saved. The link says “This post is unavailable”. | |
 
 ### Profile, privacy, and screens
 
