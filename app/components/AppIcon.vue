@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { ControlIcon } from '~/utils/icons'
-
 defineProps<{ name: ControlIcon }>()
 </script>
 

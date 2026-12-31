@@ -1,22 +1,35 @@
 <script setup lang="ts">
-const { state, incoming, unreadPeople } = usePally()
+const api = useApi()
+const { overview } = usePally()
 const { closeModal } = useUi()
+const notices = ref<Notice[] | null>(null)
+const problem = ref('')
+const TEXT: Record<Notice['kind'], string> = {
+  request: 'Sent you a friend request', accepted: 'Accepted your friend request',
+  comment: 'Commented on your post', reply: 'Replied to your comment', reaction: 'Reacted to your post',
+}
+const target = (n: Notice) => n.kind === 'request' ? '/friends/requests' : n.post ? `/posts/${n.post}` : `/people/${n.actor.id}`
+
+onMounted(async () => {
+  try {
+    notices.value = await api<Notice[]>('notifications')
+    if (overview.value.notices) await api('notifications/read', { method: 'POST' })
+    overview.value.notices = 0
+  }
+  catch (error) { problem.value = errorText(error) }
+})
 </script>
 
 <template>
   <div class="dlg">
     <h2 id="dialog-title">Notifications</h2>
-    <ul v-if="incoming.length || unreadPeople.length" class="notes">
-      <li v-for="p in unreadPeople" :key="p.id">
-        <NuxtLink class="note" :to="`/messages/${p.id}`" @click="closeModal">
-          <PersonPhoto :person="p" class="avatar" />
-          <span><strong>{{ p.name }}</strong><small>{{ state.chats[p.id]?.messages.at(-1)?.text }}</small></span>
-        </NuxtLink>
-      </li>
-      <li v-for="p in incoming" :key="p.id">
-        <NuxtLink class="note" to="/friends/requests" @click="closeModal">
-          <PersonPhoto :person="p" class="avatar" />
-          <span><strong>{{ p.name }}</strong><small>Sent you a friend request</small></span>
+    <p v-if="problem" role="alert">{{ problem }}</p>
+    <p v-else-if="!notices">Loading…</p>
+    <ul v-else-if="notices.length" class="notes">
+      <li v-for="n in notices" :key="n.id">
+        <NuxtLink class="note" :class="{ fresh: !n.read }" :to="target(n)" @click="closeModal">
+          <PersonPhoto :person="n.actor" class="avatar" />
+          <span><strong>{{ n.actor.name }}</strong><small>{{ TEXT[n.kind] }} · <TimeStamp :at="n.at" /></small></span>
         </NuxtLink>
       </li>
     </ul>

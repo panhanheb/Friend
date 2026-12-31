@@ -1,35 +1,37 @@
 # Pally — Find your people
 
-[Open the private demo](https://pally-find-friends.humblemound128.chatgpt.site)
+[Open the original private demo](https://pally-find-friends.humblemound128.chatgpt.site)
 
-Pally is a responsive website for finding friends through shared interests. Start with a city or a hobby, open someone’s profile, and use a conversation starter to break the ice.
+Pally is a responsive website for finding friends through shared interests and sharing photos with them. Members sign up with an email address or phone number, send friend requests, message friends, and publish picture posts. The full experience is described in [Pally-User-Flow.md](Pally-User-Flow.md).
 
-**This is an interactive prototype.** The profiles are fictional. Pally keeps requests, saved profiles, and chat history in your browser. Messages never reach another person. Sign in to ChatGPT with an account that has access to open the hosted demo.
+The linked demo is the earlier version, which kept everything in one browser. This project stores accounts, posts, and messages in a database, so members on different devices see each other.
 
 ## Try it in one minute
 
-1. Open **Discover** and choose **Coffee** and **Phnom Penh**. With the original sample data, you’ll see Lina Sok and Rithy Kim.
-2. Open **Lina Sok** to read her bio. Select the bookmark and choose **Add friend**.
-3. Check **Friends → Sent** for the pending request. Select **Requested** to cancel it.
-4. Open **Saved**, select Lina’s chat icon, and choose her suggested question. Edit the draft, then press **Send** to add it to the local conversation.
-5. Open **Friends → Requests** and accept Malin Pich’s request. She’ll move to **My friends**.
+1. Run `npm install`, copy `.dev.vars.example` to `.dev.vars`, then run `npm run db:seed` and `npm run dev`.
+2. Log in as `lina@pally.test` with the password `pally-demo`. In a private window, log in as `dara@pally.test` with the same password.
+3. As Lina, open **Discover**, find Dara, and select **Add friend**. As Dara, accept under **Friends → Requests**.
+4. As Lina, select **Create post**, choose a picture, and publish it. As Dara, react and comment from **Home**.
+5. As Lina, open the post’s menu and select **View insights** to see how many people it reached.
 
-To start over, select **Reset demo** in the footer and confirm. This clears your local changes and restores the sample conversations, friends, and requests.
+You can also select **Create account**. In test mode the one-time code appears on screen, and no email or SMS is sent.
 
 ## Pages and controls
 
 | Page | What you can do |
 | --- | --- |
-| Discover | Search by name, city, or interest. Filter by location, online status, or any of the selected interests. Sort by recommendation, shared interests, online status, or name. |
-| Friends | Review friends and sent requests, accept or decline incoming requests, and remove a friend. |
-| Messages | Start a conversation, edit a suggested opener, or return to an existing thread. |
-| Saved | Revisit bookmarked profiles or remove a bookmark. |
+| Home | Browse posts from you and your friends. React, comment, reply, and save. |
+| Discover | Search by name, city, or interest. Filter by city, interests, or who is online, and sort the results. |
+| Friends | Review friends, incoming requests, and sent requests. |
+| Messages | Talk with friends and retry a message that failed to send. |
+| Profile | See your posts, edit your photo and details, and open Saved or Settings. |
+| Settings | Add or change your email and phone, choose who can send requests, set the default audience, manage blocked members, and log out. |
 
-Select your avatar to edit your display name, home city, and interests. The bell shows incoming requests and unread messages.
+The bell shows requests, comments, replies, and reactions.
 
 ## Design reference
 
-Pally uses DM Sans on near-black surfaces with warm brown borders, matching [ui.nhebpanha.cyou](https://ui.nhebpanha.cyou/). Off-white `#F4F4F8` marks primary actions, and copper `#E8B684` marks the selected page and active filters. A gold street map of central Phnom Penh (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)) sits behind the hero, profile cards, and profile dialog. A green dot indicates a simulated online status.
+Pally uses DM Sans on near-black surfaces with warm brown borders, matching [ui.nhebpanha.cyou](https://ui.nhebpanha.cyou/). Off-white `#F4F4F8` marks primary actions, and copper `#E8B684` marks the selected page and active filters. A gold street map of central Phnom Penh (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)) sits behind the hero, profile cards, and profile dialog. A green dot marks members active in the last five minutes.
 
 | Viewport width | Profile columns | Navigation |
 | --- | --- | --- |
@@ -45,6 +47,8 @@ Pally is a Nuxt 4 and Vue 3 app written in TypeScript. It needs Node.js 22.22.3 
 
 ```sh
 npm install
+cp .dev.vars.example .dev.vars
+npm run db:seed
 npm run dev
 ```
 
@@ -52,23 +56,40 @@ Open [Pally on localhost](http://localhost:3000/).
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the development server with hot reload |
+| `npm run dev` | Update the local database, then start the development server |
+| `npm run db:seed` | Add 12 fictional members to the local database |
 | `npm run build` | Build for production into `.output/` |
-| `npm run preview` | Serve the production build locally |
+| `npm run preview` | Serve the production build in the local Cloudflare runtime (run the build first) |
+| `npm run deploy` | Build, update the live database, and publish. See **Put it online** |
 | `npm run typecheck` | Check types in the Vue and TypeScript files |
 
 | Source path | Contents |
 | --- | --- |
-| `app/pages/` | Discover, Friends, Messages, and Saved routes |
-| `app/layouts/default.vue` | Header, footer, dialog, and toast around every page |
-| `app/components/` | Profile cards, chat, buttons, and dialogs |
-| `app/composables/` | Demo data and local storage, search and filters, dialogs, and focus |
-| `app/utils/people.ts` | Fictional profiles and cities |
-| `app/utils/icons.ts` | SVG controls and interest illustrations |
-| `app/assets/` | Styles, DM Sans, and the font license |
-| `public/` | Logo, portraits, and hero illustration |
+| `app/pages/` | Every page, one file per address |
+| `app/components/` | Post and profile cards, chat, comments, forms, and dialogs |
+| `app/composables/` | Signed-in member, search, post drafts, dialogs, and focus |
+| `app/assets/css/main.css` | All styles, with the colours at the top |
+| `public/` | Logo, map, portraits, and hero illustration |
+| `shared/utils/pally.ts` | Lists and types used by both the pages and the server |
+| `server/api/` | Accounts, people, posts, comments, messages, and pictures |
+| `server/utils/social.ts` | The rules for who can see whom, and which posts |
+| `migrations/` | Database tables |
+
+## Put it online
+
+Pally runs on Cloudflare Workers, with a D1 database and R2 picture storage. Do this once:
+
+1. Run `npx wrangler login`.
+2. Run `npx wrangler d1 create pally`. Copy the `database_id` it prints into the `d1_databases` entry in `wrangler.jsonc`.
+3. Run `npx wrangler r2 bucket create pally-photos`.
+4. For email codes, turn on Email Sending for your domain in Cloudflare. Then add the `send_email` and `EMAIL_FROM` lines shown at the end of `wrangler.jsonc`.
+5. For phone codes, open a Twilio account, then run `npx wrangler secret put` for `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM`.
+
+Then run `npm run deploy` for each release. Nobody can create an account until step 4 or 5 is done. Never set `DEMO_CODES` on the live site, because it shows codes to whoever asks.
 
 ## Reusable website prompt
+
+This prompt describes the original single-browser version.
 
 > Build a responsive friendship website called Pally. Open on Discover with the headline “Find your people,” an illustration of three friends taking a selfie, a search field, and a city picker. Use fictional profiles from Cambodian cities. Show a portrait, name, location, interest badges, bookmark, Add friend button, and chat icon on each card.
 >
@@ -78,4 +99,4 @@ Open [Pally on localhost](http://localhost:3000/).
 
 ## Before inviting real users
 
-A shared version would need user accounts, a database for friendships and messages, and a delivery service for chat. Add profile visibility controls, blocking, reporting, and moderation before opening discovery to the public.
+Blocking, reporting, and audience controls are built in. Reports are only saved in the `reports` table, so plan who will read and act on them. There is no moderator page yet. Add a privacy policy and a way for members to delete their account.

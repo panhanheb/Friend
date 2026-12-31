@@ -1,11 +1,9 @@
-import type { Person } from '~/utils/people'
-
 export type Modal =
-  | { type: 'profile', person: Person }
-  | { type: 'remove', person: Person }
   | { type: 'notifications' }
-  | { type: 'me' }
-  | { type: 'reset' }
+  | { type: 'confirm', title: string, text: string, action: string, run: () => unknown }
+  | { type: 'report', kind: 'person' | 'post' | 'comment', target: string, name: string }
+  | { type: 'edit-post', post: Post, done: (post: Post) => void }
+  | { type: 'insights', post: Post }
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 

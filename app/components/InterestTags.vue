@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { Interest } from '~/utils/icons'
-
 defineProps<{ interests: Interest[] }>()
 </script>
 

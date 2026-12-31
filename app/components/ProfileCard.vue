@@ -1,21 +1,20 @@
 <script setup lang="ts">
-import type { Person } from '~/utils/people'
-
 defineProps<{ person: Person }>()
-const { ready } = usePally()
 </script>
 
 <template>
   <li class="card" :data-id="person.id">
-    <MapCover :person="person" />
+    <MapCover :id="person.id" />
     <div class="card-body">
       <PersonPhoto :person="person" class="avatar ring" />
-      <h3 class="name-row"><NameButton :person="person" /><OnlineDot :person="person" /></h3>
-      <p class="loc"><AppIcon name="pin" />{{ person.city }}</p>
+      <h3 class="name-row"><NuxtLink class="name-btn" :to="`/people/${person.id}`">{{ person.name }}</NuxtLink><OnlineDot :person="person" /></h3>
+      <p v-if="person.city" class="loc"><AppIcon name="pin" />{{ person.city }}</p>
       <InterestTags :interests="person.interests" />
-      <!-- Hidden until local storage is read, so a stale status never flashes. -->
-      <div class="card-actions" :class="{ waiting: !ready }"><FriendButton :person="person" /><ChatLink :person="person" /></div>
+      <div class="card-actions">
+        <FriendButton :person="person" />
+        <NuxtLink v-if="person.link === 'friend'" class="icon-btn chat-link" :to="`/messages/${person.id}`" :aria-label="`Message ${person.name}`"><AppIcon name="chat" /></NuxtLink>
+      </div>
     </div>
-    <SaveButton :person="person" :class="{ waiting: !ready }" />
+    <SaveButton :person="person" />
   </li>
 </template>

@@ -10,9 +10,9 @@ useHead({ title: () => missing.value ? 'Page not found' : 'Something went wrong'
   <main class="wrap page">
     <EmptyState
       :title="missing ? 'We can’t find that page' : 'Something went wrong'"
-      :text="missing ? 'The link may be old, or the profile may not exist.' : 'Go back to Discover and try again.'"
+      :text="missing ? 'The link may be old, or the profile may not exist.' : 'Go back and try again.'"
     >
-      <button class="btn primary" type="button" @click="clearError({ redirect: '/' })">Discover people</button>
+      <button class="btn primary" type="button" @click="clearError({ redirect: '/' })">Go to Home</button>
     </EmptyState>
   </main>
 </template>

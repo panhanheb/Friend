@@ -1,16 +1,25 @@
 <script setup lang="ts">
-const { load, onStorage } = usePally()
-const { closeModal, openModal, toastText, toastShown } = useUi()
+const { me, refresh } = usePally()
+const { closeModal, toastText, toastShown } = useUi()
 const main = useTemplateRef('main')
 const route = useRoute()
+const member = computed(() => Boolean(me.value?.name))
+useHead({ bodyAttrs: { class: () => member.value ? '' : 'guest' } })
 
-watch(() => route.path, closeModal)
-// Local storage only exists in the browser, so read it after hydration.
+watch(() => route.path, () => { closeModal(); refresh() })
+watch(member, refresh)
+// Keep the header counts current while the page is in view.
+let timer: ReturnType<typeof setInterval> | undefined
+const check = () => { if (!document.hidden) refresh() }
 onMounted(() => {
-  load()
-  window.addEventListener('storage', onStorage)
+  refresh()
+  timer = setInterval(check, 20_000)
+  document.addEventListener('visibilitychange', check)
 })
-onBeforeUnmount(() => window.removeEventListener('storage', onStorage))
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  document.removeEventListener('visibilitychange', check)
+})
 </script>
 
 <template>
@@ -21,8 +30,8 @@ onBeforeUnmount(() => window.removeEventListener('storage', onStorage))
   </main>
   <footer class="footer">
     <div class="wrap footer-in">
-      <p><strong>Interactive prototype.</strong> Profiles are fictional. Everything you do stays in this browser. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
-      <button id="reset" class="btn text" type="button" @click="openModal({ type: 'reset' })">Reset demo</button>
+      <p><strong>Pally.</strong> Find your people. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+      <NuxtLink v-if="member" to="/settings">Settings</NuxtLink>
     </div>
   </footer>
   <AppDialog />

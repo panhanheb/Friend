@@ -2,12 +2,18 @@
   "name": "pally",
   "private": true,
   "type": "module",
-  "engines": { "node": "^22.22.3 || ^24.15.0 || >=26.0.0" },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
   "scripts": {
-    "dev": "nuxt dev",
+    "dev": "npm run db:local && nuxt dev",
     "build": "nuxt build",
-    "preview": "nuxt preview",
+    "preview": "npm run db:local && wrangler dev --persist-to .wrangler/state --env-file .dev.vars",
     "typecheck": "nuxt typecheck",
+    "db:local": "wrangler d1 migrations apply DB --local -c wrangler.jsonc",
+    "db:seed": "npm run db:local && node scripts/seed.mjs",
+    "db:live": "wrangler d1 migrations apply DB --remote -c wrangler.jsonc",
+    "deploy": "nuxt build && npm run db:live && wrangler deploy",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
@@ -15,7 +21,9 @@
     "vue": "^3.5.48"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
     "typescript": "^5.9.0",
-    "vue-tsc": "^3.4.5"
+    "vue-tsc": "^3.4.5",
+    "wrangler": "^4.177.0"
   }
 }

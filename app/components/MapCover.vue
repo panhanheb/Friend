@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import type { Person } from '~/utils/people'
-
-const props = defineProps<{ person: Person }>()
+const props = defineProps<{ id: string }>()
 // Show a different part of the map for each person.
 const position = computed(() => {
-  const index = PEOPLE.findIndex(p => p.id === props.person.id)
-  return `${(index * 37) % 100}% ${(index * 61) % 100}%`
+  const n = [...props.id].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 9973, 7)
+  return `${n % 100}% ${Math.floor(n / 100)}%`
 })
 </script>
 

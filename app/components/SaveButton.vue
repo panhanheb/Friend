@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import type { Person } from '~/utils/people'
-
 defineProps<{ person: Person }>()
-const { isSaved, toggleSaved } = usePally()
+const { act } = usePally()
 </script>
 
 <template>
-  <button class="icon-btn save" type="button" :aria-pressed="isSaved(person.id)" :aria-label="`Save ${person.name}`" @click="toggleSaved(person)">
+  <button class="icon-btn save" type="button" :aria-pressed="person.saved" :aria-label="`Save ${person.name}`" @click="act(person, person.saved ? 'unsave' : 'save')">
     <AppIcon name="bookmark" />
   </button>
 </template>

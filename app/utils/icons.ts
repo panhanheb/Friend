@@ -1,5 +1,12 @@
 /** Interface controls: single-colour strokes on a 24px grid. */
 export const CONTROL_ICONS = {
+  home: '<path d="M4 11 12 4l8 7v8.500a.5.5 0 0 1-.5.5H15v-5.500H9V20H4.500a.5.5 0 0 1-.5-.5z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.5-4.200 3.500-6.500 7.500-6.500s7 2.300 7.500 6.500"/>',
+  more: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
+  image: '<rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="m4 17 5-4 3.500 2.500L16 12l4.500 4"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',
+  lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+  chart: '<path d="M5 20v-6M12 20V5M19 20v-10"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/>',
   pin: '<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.500 8.500-2 5-5 2 2-5z"/>',
@@ -17,7 +24,7 @@ export const CONTROL_ICONS = {
 } as const
 
 /** Interest illustrations in full colour. */
-export const INTEREST_ICONS = {
+export const INTEREST_ICONS: Record<Interest, string> = {
   Coffee: '<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#d08a58"/><path d="M17 11h1.500a2.500 2.500 0 0 1 0 5H17" fill="none" stroke="#d08a58" stroke-width="2"/><path d="M8 6.500c-1-1.500 1-2 0-3.500M12.500 6.500c-1-1.500 1-2 0-3.500" fill="none" stroke="#d9a273" stroke-width="1.800" stroke-linecap="round"/>',
   Photography: '<path d="M8 6 9.500 4h5L16 6h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#7fa0e8"/><circle cx="12" cy="12.500" r="4.500" fill="#fff"/><circle cx="12" cy="12.500" r="2.600" fill="#3c5a99"/>',
   Music: '<path d="M9 17V5l11-2v12" fill="none" stroke="#e8589f" stroke-width="2.200" stroke-linejoin="round"/><path d="M9 9 20 7V3L9 5z" fill="#e8589f"/><ellipse cx="6.500" cy="17.500" rx="3.300" ry="2.700" fill="#f080b4"/><ellipse cx="17.500" cy="15.500" rx="3.300" ry="2.700" fill="#f080b4"/>',
@@ -33,5 +40,3 @@ export const INTEREST_ICONS = {
 } as const
 
 export type ControlIcon = keyof typeof CONTROL_ICONS
-export type Interest = keyof typeof INTEREST_ICONS
-export const INTERESTS = Object.keys(INTEREST_ICONS) as Interest[]

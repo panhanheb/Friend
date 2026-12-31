@@ -7,6 +7,6 @@ defineProps<{ title: string, text: string }>()
     <img src="/hero.svg" alt="" width="640" height="460">
     <h2>{{ title }}</h2>
     <p>{{ text }}</p>
-    <slot><NuxtLink class="btn primary" to="/">Discover people</NuxtLink></slot>
+    <slot><NuxtLink class="btn primary" to="/discover">Find friends</NuxtLink></slot>
   </div>
 </template>

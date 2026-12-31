@@ -2,6 +2,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
   devtools: { enabled: true },
   css: ['~/assets/css/main.css'],
+  // Build a Cloudflare Worker. Name and settings live in wrangler.jsonc.
+  nitro: { preset: 'cloudflare_module', cloudflare: { deployConfig: true, nodeCompat: true } },
   app: {
     head: {
       htmlAttrs: { lang: 'en' },

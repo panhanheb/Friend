@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { Person } from '~/utils/people'
-
-defineProps<{ person: Person }>()
+const props = defineProps<{ person: { id: string, name: string, photo: string | null } }>()
+const initial = computed(() => ([...props.person.name][0] ?? '?').toUpperCase())
 </script>
 
 <template>
-  <img :src="`/portraits/${person.id}.svg`" alt="" width="240" height="200">
+  <img v-if="person.photo" :src="person.photo" alt="" width="240" height="240">
+  <span v-else class="initial" aria-hidden="true">{{ initial }}</span>
 </template>
