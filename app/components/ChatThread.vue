@@ -67,13 +67,29 @@ function takeFocus() {
   input.value.focus()
   input.value.setSelectionRange(draft.value.length, draft.value.length)
 }
+/** On phones the chat fills the part of the screen that the on-screen keyboard leaves free. */
+function fitScreen() {
+  const view = window.visualViewport
+  if (!view || view.scale > 1.01) return
+  const root = document.documentElement.style
+  root.setProperty('--chat-height', `${view.height}px`)
+  root.setProperty('--chat-top', `${view.offsetTop}px`)
+}
+const onKeyboard = () => { fitScreen(); scrollToEnd() }
 let timer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
+  fitScreen()
+  window.visualViewport?.addEventListener('resize', onKeyboard)
+  window.visualViewport?.addEventListener('scroll', fitScreen)
   resize(); scrollToEnd(); takeFocus()
   refreshCounts(); emit('changed') // opening the conversation marked it read
   timer = setInterval(() => { if (!document.hidden) refresh() }, 4000)
 })
-onBeforeUnmount(() => clearInterval(timer))
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  window.visualViewport?.removeEventListener('resize', onKeyboard)
+  window.visualViewport?.removeEventListener('scroll', fitScreen)
+})
 watch(draft, resize, { flush: 'post' })
 watch(focusDraft, takeFocus, { flush: 'post' })
 watch(() => messages.value.length, scrollToEnd, { flush: 'post' })
@@ -104,8 +120,8 @@ watch(() => messages.value.length, scrollToEnd, { flush: 'post' })
       <OpenerList v-if="openers.length" :person="person" :openers="openers" />
       <form class="composer" @submit.prevent="send">
         <label class="sr" for="draft">Message {{ person.name }}</label>
-        <textarea id="draft" ref="input" v-model="draft" rows="1" maxlength="1000" placeholder="Write a message" @keydown.enter="onEnter" />
-        <button class="btn primary" type="submit" :disabled="!draft.trim()"><AppIcon name="send" />Send</button>
+        <textarea id="draft" ref="input" v-model="draft" rows="1" maxlength="1000" placeholder="Write a message" enterkeyhint="send" @keydown.enter="onEnter" />
+        <button class="btn primary" type="submit" :disabled="!draft.trim()"><AppIcon name="send" /><span>Send</span></button>
       </form>
     </template>
     <div v-else class="composer closed"><p>You can message each other once you’re friends.</p><FriendButton :person="person" /></div>

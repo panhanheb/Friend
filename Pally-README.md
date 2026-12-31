@@ -41,6 +41,8 @@ Pally uses DM Sans on near-black surfaces with warm brown borders, matching [ui.
 | 556–720 px | 2 | Bottom bar |
 | 555 px and below | 1 | Bottom bar |
 
+At 720 px and below, an open conversation fills the screen, and dialogs slide up from the bottom. Members can add Pally to their home screen from the browser’s menu.
+
 ## Run the website locally
 
 Pally is a Nuxt 4 and Vue 3 app written in TypeScript. It needs Node.js 22.22.3 or later in the 22 series, 24.15 or later in the 24 series, or 26 and up. Run these commands from the project root.
@@ -62,6 +64,7 @@ Open [Pally on localhost](http://localhost:3000/).
 | `npm run preview` | Serve the production build in the local Cloudflare runtime (run the build first) |
 | `npm run deploy` | Build, update the live database, and publish. See **Put it online** |
 | `npm run typecheck` | Check types in the Vue and TypeScript files |
+| `npm test` | Build, then run the automated tests. See [Pally-Test-Cases.md](Pally-Test-Cases.md) |
 
 | Source path | Contents |
 | --- | --- |
@@ -74,6 +77,7 @@ Open [Pally on localhost](http://localhost:3000/).
 | `server/api/` | Accounts, people, posts, comments, messages, and pictures |
 | `server/utils/social.ts` | The rules for who can see whom, and which posts |
 | `migrations/` | Database tables |
+| `tests/` | Automated tests |
 
 ## Put it online
 

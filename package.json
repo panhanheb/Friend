@@ -10,6 +10,7 @@
     "build": "nuxt build",
     "preview": "npm run db:local && wrangler dev --persist-to .wrangler/state --env-file .dev.vars",
     "typecheck": "nuxt typecheck",
+    "test": "nuxt build && node tests/run.mjs",
     "db:local": "wrangler d1 migrations apply DB --local -c wrangler.jsonc",
     "db:seed": "npm run db:local && node scripts/seed.mjs",
     "db:live": "wrangler d1 migrations apply DB --remote -c wrangler.jsonc",
